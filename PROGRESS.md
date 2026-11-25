@@ -1,6 +1,6 @@
 # PROGRESS
 
-**Current phase:** 05 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 06 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
@@ -8,7 +8,7 @@
 - [x] 02 Data pipeline
 - [x] 03 Reward function
 - [x] 04 Evaluation harness
-- [ ] 05 Training scripts (local dry run)
+- [x] 05 Training scripts (local dry run)
 - [ ] 06 Colab smoke test (human-run)
 - [ ] 07 RunPod scripts and runbook (human-run)
 - [ ] 08 Results, report, release (after real runs)
@@ -119,3 +119,46 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - `eval_max_model_len: 8192` in `configs/base.yaml` is needed for BFCL (the longest single-turn prompt is 6482 tokens).
 - The tiny proxy model answers in Qwen's `<tool_call>` format and scores the minimum everywhere. Phase 05 must translate that format (proxy only), or the GRPO dry-run reward cannot rise.
 - vLLM and transformers runs must not share the GPU at the same time. `eval_all.sh` runs them one after another, and each process exits before the next starts.
+
+### Phase 05: training scripts
+**Built:**
+- `src/train/common.py`: run naming and paths, the LoRA regex and its check, logging setup, the metrics.jsonl callback, artifact saving.
+- `src/train/data.py`: GRPO rows as JSON strings; pre-tokenized SFT rows with a completion mask.
+- `src/train/models.py`: base model loading, plus SFT-adapter merging for `sft_grpo`.
+- `src/train/sft.py` and `src/train/grpo.py`: `ToolGRPOTrainer` renders each prompt with its own tools.
+- `src/reward/proxy.py`: Qwen proxy format translation.
+- `scripts/plot_run.py` and `scripts/check_generation_length.py`.
+- Configs updated: `base`, `sft`, `grpo`, `dev_tiny`.
+
+**Commands per arm** (GPU, run from the repo root; seed `N`):
+- SFT: `uv run python -m src.train.sft --config configs/sft.yaml --seed N`
+- GRPO cold start: `uv run python -m src.train.grpo --config configs/grpo.yaml --seed N`
+- SFT then GRPO (needs `results/sft_seedN/adapter`): `uv run python -m src.train.grpo --config configs/sft_grpo.yaml --seed N`
+- Binary reward: `uv run python -m src.train.grpo --config configs/grpo_binary.yaml --seed N`
+- Optional flags: `--max-steps K`, `--limit P` (first P prompts), `--run-name NAME`, `--init-adapter PATH`.
+- Outputs: `results/<arm>_seedN/` contains `config.yaml`, `metrics.jsonl`, `tb/`, `train_summary.json`, `adapter/` (gitignored) and `reward_curve.png`. Checkpoints go to `checkpoints/<arm>_seedN/`.
+- `sft_grpo`: `adapter/` is the combined SFT+GRPO adapter (rank 64) and works on the plain base model. `adapter_grpo_only/` is the GRPO LoRA alone, relative to the merged SFT model.
+- Evaluate a trained arm: `bash scripts/eval_all.sh mistralai/Ministral-3-3B-Instruct-2512-BF16 results/<arm>_seedN/adapter <arm>_seedN`.
+- Local dry run: `make dry-run`. It runs about 5 minutes on CPU: SFT for 5 steps, then GRPO for 5 steps from the merged SFT adapter, local eval on 20 val items with the saved adapter, the plot, and the length check. Proxy outputs land in the gitignored `results/dev_tiny*/`.
+
+**Pinned versions:** trl 1.18.2, transformers 5.22.2, peft 0.22.0, torch 2.14.0 (uv.lock). vLLM comes from the `gpu` group (`uv sync --group gpu`), and its version is resolved in uv.lock.
+
+**A100 80GB memory notes:**
+- Computed: 3.849B parameters, 7.7GB in BF16; LoRA trainable 49.4M.
+- Estimated, not measured: vLLM colocated at 0.35 of 80GB is 28GB, covering weights and KV cache. The training copy of the weights (7.7GB) plus activations for 8 sequences of up to about 2.5k tokens with gradient checkpointing should fit in the rest.
+- vLLM runs with `vllm_max_model_length: 2560`, so its KV cache fits at the 0.35 share.
+- If training runs out of memory: lower `per_device_train_batch_size` to 4 and raise `gradient_accumulation_steps` to 8 (still 32 completions per step).
+- If vLLM reports too little KV cache, raise `vllm_gpu_memory_utilization`. Do not lower it.
+- Phase 06 (L4, 24GB) checks the Ministral path end to end at small scale.
+
+**Gotchas:**
+- TRL's own completion text drops `[TOOL_CALLS]`/`[ARGS]`. The reward parses `completion_ids`, via the parser from `completion_parser(tokenizer, cfg)`.
+- The dataset columns `prompt`, `tools` and `gold_calls` are JSON strings, and `remove_unused_columns=False` keeps them.
+- Untested until a GPU run:
+  - TRL's vLLM colocate weight sync for `Mistral3ForConditionalGeneration`.
+  - Gradient checkpointing with PEFT on the VLM class.
+  - BF16 on CUDA.
+- If colocated vLLM fails for Mistral3, fall back to `use_vllm: false` for the smoke test and record it.
+- On the Mac, use the CPU for the proxy (`use_cpu: true`). MPS thrashes unified memory.
+- `sft_grpo` checkpoints in `checkpoints/sft_grpo_seedN/` hold only the GRPO LoRA. To evaluate one, combine it first with `src.train.models.combine_adapters(cfg, sft_adapter, checkpoint_dir, out_dir)`.
+- There is no resume yet: nothing passes `resume_from_checkpoint`. Phase 07's `run_arm.sh` adds it.

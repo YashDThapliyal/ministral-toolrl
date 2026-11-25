@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from src.common.config import REPO_ROOT, load_config
+from src.common.modeling import lora_rank_for
 
 BFCL_PROJECT = REPO_ROOT / "envs" / "bfcl"
 RUNNER = REPO_ROOT / "src" / "eval" / "bfcl_runner.py"
@@ -66,7 +67,7 @@ def vllm_command(cfg: dict[str, Any], adapter: str | None, port: int) -> list[st
     if cfg.get("model_class") == "Mistral3ForConditionalGeneration":
         cmd += ["--limit-mm-per-prompt", json.dumps({"image": 0})]
     if adapter:
-        rank = cfg.get("lora", {}).get("r", 32)
+        rank = lora_rank_for(adapter, cfg)
         cmd += [
             "--enable-lora",
             "--max-lora-rank",

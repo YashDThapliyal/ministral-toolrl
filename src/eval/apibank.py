@@ -217,10 +217,14 @@ def summarize(rows: list[dict[str, Any]], skipped: list[dict[str, str]]) -> dict
 
 
 def evaluate(
-    items: list[dict[str, Any]], tokenizer: Any, backend: Backend, max_new_tokens: int
+    items: list[dict[str, Any]],
+    tokenizer: Any,
+    backend: Backend,
+    max_new_tokens: int,
+    cfg: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Generate and score; predicted names are mapped back to the original API names."""
-    parser = Parser(tokenizer)
+    parser = Parser(tokenizer, cfg)
     gens = backend.generate(
         [prompt_ids(tokenizer, i["messages"], i["tools"]) for i in items], max_new_tokens
     )
@@ -260,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         items = [i for lv in LEVELS for i in [x for x in items if x["level"] == lv][:per_level]]
     tokenizer = load_tokenizer(cfg)
     backend = make_backend(args.backend, cfg, args.adapter, tokenizer)
-    rows = evaluate(items, tokenizer, backend, args.max_new_tokens)
+    rows = evaluate(items, tokenizer, backend, args.max_new_tokens, cfg)
     summary = summarize(rows, skipped)
     out = write_outputs(
         args.results_dir / args.run_name, "apibank", summary, run_meta(cfg, args, len(rows)), rows

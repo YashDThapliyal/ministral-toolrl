@@ -12,7 +12,11 @@ lint:
 	uv run ruff format --check src tests scripts
 
 dry-run:
-	@echo "dry-run is filled in Phase 05"
+	WANDB_MODE=offline uv run python -m src.train.sft --config configs/dev_tiny.yaml --seed 0 --limit 40 --run-name dev_tiny_sft
+	WANDB_MODE=offline uv run python -m src.train.grpo --config configs/dev_tiny.yaml --seed 0 --limit 20 --run-name dev_tiny_grpo --init-adapter results/dev_tiny_sft/adapter
+	uv run python -m src.eval.local --config configs/dev_tiny.yaml --adapter results/dev_tiny_grpo/adapter --run-name dev_tiny_grpo --backend transformers --limit 20 --max-new-tokens 64
+	uv run python scripts/plot_run.py results/dev_tiny_grpo
+	uv run python scripts/check_generation_length.py results/dev_tiny_grpo
 
 check-keys:
 	uv run python -m src.common.config --check-keys

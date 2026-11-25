@@ -86,3 +86,19 @@ def prompt_ids(
     if hasattr(out, "keys"):
         out = out["input_ids"]
     return list(out)
+
+
+VLLM_LORA_RANKS: tuple[int, ...] = (8, 16, 32, 64, 128, 256, 320, 512)
+
+
+def lora_rank_for(adapter: str | None, cfg: dict[str, Any]) -> int:
+    """vLLM `max_lora_rank` for an adapter: its recorded rank (sft_grpo adapters are rank 64),
+    rounded up to a value vLLM accepts; the config's rank when the file is unavailable."""
+    import json
+    from pathlib import Path
+
+    rank = int(cfg.get("lora", {}).get("r", 32))
+    config = Path(adapter) / "adapter_config.json" if adapter else None
+    if config is not None and config.exists():
+        rank = int(json.loads(config.read_text())["r"])
+    return next((r for r in VLLM_LORA_RANKS if r >= rank), rank)

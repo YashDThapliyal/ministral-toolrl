@@ -13,3 +13,6 @@ data/processed/*.jsonl
 .coverage
 htmlcov/
 results/dev_tiny*/
+results/*/adapter/
+results/*/checkpoints/
+results/*/adapter_grpo_only*/

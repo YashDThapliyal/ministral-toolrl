@@ -59,9 +59,10 @@ def evaluate(
     tokenizer: Any,
     backend: Backend,
     max_new_tokens: int = MAX_NEW_TOKENS,
+    cfg: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Generate, parse and score every record. Returns (summary, prediction rows)."""
-    parser = Parser(tokenizer)
+    parser = Parser(tokenizer, cfg)
     prompts = [prompt_ids(tokenizer, r["messages"], r["tools"]) for r in records]
     gens = backend.generate(prompts, max_new_tokens)
     rows: list[dict[str, Any]] = []
@@ -134,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     records = read_jsonl(args.data)[: args.limit] if args.limit else read_jsonl(args.data)
     tokenizer = load_tokenizer(cfg)
     backend = make_backend(args.backend, cfg, args.adapter, tokenizer)
-    summary, rows = evaluate(records, tokenizer, backend, args.max_new_tokens)
+    summary, rows = evaluate(records, tokenizer, backend, args.max_new_tokens, cfg)
     out = write_outputs(
         args.results_dir / args.run_name, "local_val", summary, run_meta(cfg, args, len(rows)), rows
     )

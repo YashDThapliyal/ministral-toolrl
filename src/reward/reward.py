@@ -18,7 +18,7 @@ import json
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -188,6 +188,12 @@ def _completion_text(completion: Any) -> str:
     raise ValueError(f"unsupported completion type: {type(completion).__name__}")
 
 
+class CompletionParser(Protocol):
+    """Anything that parses one completion given as token ids."""
+
+    def parse(self, ids: Sequence[int]) -> ParseResult: ...
+
+
 @dataclass(frozen=True)
 class TokenSpec:
     """How to read completion ids: marker ids, control-token ids, and a text decoder.
@@ -202,6 +208,18 @@ class TokenSpec:
     eos_id: int | None = None
     special_ids: frozenset[int] = frozenset()
     require_eos: bool = True
+
+    def parse(self, ids: Sequence[int]) -> ParseResult:
+        """Parse one completion from token ids with the Mistral rules."""
+        return parse_completion_ids(
+            ids,
+            self.decode,
+            self.tool_calls_id,
+            self.args_id,
+            eos_id=self.eos_id,
+            special_ids=self.special_ids,
+            require_eos=self.require_eos,
+        )
 
 
 def token_spec_from_tokenizer(tokenizer: Any, require_eos: bool = True) -> TokenSpec:
@@ -221,31 +239,30 @@ def token_spec_from_tokenizer(tokenizer: Any, require_eos: bool = True) -> Token
     )
 
 
+def completion_parser(tokenizer: Any, cfg: dict[str, Any] | None = None) -> CompletionParser:
+    """The parser for a model: Mistral markers by token id, or the Qwen proxy translation
+    when the config says `completion_format: qwen_proxy` (local dry runs only)."""
+    if (cfg or {}).get("completion_format") == "qwen_proxy":
+        from src.reward.proxy import qwen_proxy_parser
+
+        return qwen_proxy_parser(tokenizer)
+    return token_spec_from_tokenizer(tokenizer)
+
+
 def parse_batch(
     completions: Sequence[Any],
     completion_ids: Sequence[Sequence[int]] | None,
-    spec: TokenSpec | None,
+    spec: CompletionParser | None,
 ) -> list[ParseResult]:
-    """Parse a TRL batch: from token ids when a TokenSpec is given, else from text.
+    """Parse a TRL batch: from token ids when a parser is given, else from text.
 
     Text mode is only for text decoded with special tokens kept (for example vLLM output in
-    evaluation). TRL's completion text has the markers stripped, so training must pass a spec.
+    evaluation). TRL's completion text has the markers stripped, so training must pass a parser.
     """
     if spec is not None:
         if completion_ids is None:
-            raise ValueError("a TokenSpec was given but completion_ids is missing")
-        return [
-            parse_completion_ids(
-                ids,
-                spec.decode,
-                spec.tool_calls_id,
-                spec.args_id,
-                eos_id=spec.eos_id,
-                special_ids=spec.special_ids,
-                require_eos=spec.require_eos,
-            )
-            for ids in completion_ids
-        ]
+            raise ValueError("a completion parser was given but completion_ids is missing")
+        return [spec.parse(ids) for ids in completion_ids]
     return [parse_completion(_completion_text(c)) for c in completions]
 
 
@@ -267,12 +284,29 @@ def _safe(
         return fn(ParseResult(kind=None, error="reward_exception"), gold)
 
 
-def make_reward_func(component: str, spec: TokenSpec | None) -> RewardFn:
+def diagnostics(parsed: list[ParseResult], golds: list[GoldCalls]) -> dict[str, float]:
+    """Batch rates logged next to the rewards (parse, truncation, exact match)."""
+    n = max(len(parsed), 1)
+    return {
+        "diag/parse_rate": sum(p.ok for p in parsed) / n,
+        "diag/truncated_rate": sum(p.error == "truncated" for p in parsed) / n,
+        "diag/exact_match_rate": sum(
+            _safe(binary_reward, p, g) for p, g in zip(parsed, golds, strict=True)
+        )
+        / n,
+        "diag/mean_pred_calls": sum(len(p.calls) for p in parsed) / n,
+    }
+
+
+def make_reward_func(
+    component: str, spec: CompletionParser | None, log_diagnostics: bool = False
+) -> RewardFn:
     """Return a TRL `reward_funcs` entry for one component ("format", "correctness", "binary").
 
     TRL calls it as f(prompts=..., completions=..., completion_ids=..., gold_calls=..., ...).
-    The dataset must have a `gold_calls` column (JSON string). With a TokenSpec, completions
-    are parsed from completion_ids (TRL's own text decoding drops [TOOL_CALLS] and [ARGS]).
+    The dataset must have a `gold_calls` column (JSON string). With a parser, completions are
+    parsed from completion_ids (TRL's own text decoding drops [TOOL_CALLS] and [ARGS]). With
+    `log_diagnostics`, batch rates are sent through TRL's `log_metric` callback when present.
     """
     fn = _COMPONENTS[component]
 
@@ -280,23 +314,32 @@ def make_reward_func(component: str, spec: TokenSpec | None) -> RewardFn:
         completions: Sequence[Any],
         gold_calls: Sequence[Any],
         completion_ids: Sequence[Sequence[int]] | None = None,
+        log_metric: Callable[[str, float], None] | None = None,
         **_: Any,
     ) -> list[float]:
         parsed = parse_batch(completions, completion_ids, spec)
-        return [_safe(fn, p, load_gold(g)) for p, g in zip(parsed, gold_calls, strict=True)]
+        golds = [load_gold(g) for g in gold_calls]
+        if log_diagnostics and log_metric is not None:
+            for name, value in diagnostics(parsed, golds).items():
+                log_metric(name, value)
+        return [_safe(fn, p, g) for p, g in zip(parsed, golds, strict=True)]
 
     reward_func.__name__ = f"{component}_reward"
     return reward_func
 
 
-def make_reward_funcs(kind: str, spec: TokenSpec | None) -> list[RewardFn]:
+def make_reward_funcs(kind: str, spec: CompletionParser | None) -> list[RewardFn]:
     """Reward functions for an arm. "fine_grained": [format, correctness] (summed by TRL).
 
-    "binary": [binary]. TRL logs each function's mean separately. `spec` is required: pass a
-    TokenSpec for training, or None explicitly to score text decoded with special tokens kept.
+    "binary": [binary]. TRL logs each function's mean separately; the first function also logs
+    diagnostics. `spec` is required: pass a parser for training, or None explicitly to score
+    text decoded with special tokens kept.
     """
     if kind == "fine_grained":
-        return [make_reward_func("format", spec), make_reward_func("correctness", spec)]
+        return [
+            make_reward_func("format", spec, log_diagnostics=True),
+            make_reward_func("correctness", spec),
+        ]
     if kind == "binary":
-        return [make_reward_func("binary", spec)]
+        return [make_reward_func("binary", spec, log_diagnostics=True)]
     raise ValueError(f"unknown reward kind {kind!r}")

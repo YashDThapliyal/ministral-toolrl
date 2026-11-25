@@ -85,7 +85,9 @@ class VLLMBackend:
             kwargs["tokenizer_mode"] = "mistral"
             kwargs["limit_mm_per_prompt"] = {"image": 0}
         if adapter:
-            kwargs.update(enable_lora=True, max_lora_rank=cfg.get("lora", {}).get("r", 32))
+            from src.common.modeling import lora_rank_for
+
+            kwargs.update(enable_lora=True, max_lora_rank=lora_rank_for(adapter, cfg))
         self.llm = LLM(**kwargs)
 
     def generate(self, prompts: list[list[int]], max_new_tokens: int) -> list[Generation]:
@@ -120,6 +122,6 @@ def make_backend(name: str, cfg: dict[str, Any], adapter: str | None, tokenizer:
     if name == "transformers":
         from src.common.modeling import load_model, pick_device
 
-        model = load_model(cfg, adapter, device=pick_device())
+        model = load_model(cfg, adapter, device="cpu" if cfg.get("use_cpu") else pick_device())
         return TransformersBackend(model, eos, getattr(tokenizer, "pad_token_id", None))
     raise ValueError(f"unknown backend {name!r}")

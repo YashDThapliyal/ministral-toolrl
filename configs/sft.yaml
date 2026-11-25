@@ -3,4 +3,11 @@ arm: sft
 sft:
   epochs: 2
   learning_rate: 1.0e-4
-  assistant_only_loss: true
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 2
+  max_length: 2560
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  save_steps: 50
+  logging_steps: 1
+  max_steps: -1

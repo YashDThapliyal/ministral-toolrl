@@ -28,7 +28,7 @@
       "id": "05",
       "file": "docs/phases/phase-05-train.md",
       "human_run": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "06",

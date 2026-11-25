@@ -5,11 +5,21 @@ grpo:
   num_generations: 8
   temperature: 1.0
   max_completion_length: 512
-  max_prompt_length: 2048
   beta: 0.0
   learning_rate: 1.0e-5
   epochs: 1
+  # 8 completions per micro-batch x 4 accumulation steps = 32 completions (4 prompts) per step.
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  loss_type: dapo
+  scale_rewards: group
+  lr_scheduler_type: constant
+  warmup_ratio: 0.0
   use_vllm: true
   vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.35
+  # Longest prompt 2045 tokens + 512 completion tokens.
+  vllm_max_model_length: 2560
   save_steps: 50
   logging_steps: 1
+  max_steps: -1

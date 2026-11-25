@@ -2,12 +2,33 @@
 inherit: grpo.yaml
 arm: dev_tiny
 model_id: Qwen/Qwen2.5-0.5B-Instruct
-model_revision: main
+model_revision: 7ae557604adf67be50417f59c2c2f167def9a775
 model_class: AutoModelForCausalLM
 fallback_model_id: null
 torch_dtype: float32
+completion_format: qwen_proxy
+gradient_checkpointing: false
+# CPU avoids MPS unified-memory thrashing on an 18GB Mac; the proxy only checks wiring.
+use_cpu: true
+bf16: false
+sft:
+  epochs: 1
+  learning_rate: 1.0e-4
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 1
+  max_length: 768
+  lr_scheduler_type: constant
+  warmup_ratio: 0.0
+  save_steps: 5
+  logging_steps: 1
+  max_steps: 5
 grpo:
-  num_generations: 2
+  # 4 generations of 1 prompt per step, so groups have reward variance to learn from.
+  num_generations: 4
   max_completion_length: 64
-  max_prompt_length: 1024
+  learning_rate: 2.0e-5
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 1
   use_vllm: false
+  save_steps: 5
+  max_steps: 5
