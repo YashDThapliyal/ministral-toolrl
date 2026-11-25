@@ -7,16 +7,19 @@ Usage (from the repo root):
       [--phase 07] [--pod-id ID] [--gpu-type NAME] [--notes TEXT]
   python scripts/cost_log.py merge --from POD_COPY.csv          add the pod's new rows
   python scripts/cost_log.py overhead --pod-id ID --start ISO --end ISO
+  python scripts/cost_log.py cap --pod-id ID --start ISO [--reserve-usd 0.5]   effective MAX_USD
 
-Rows: `run_arm` rows (one per run_arm.sh invocation, written on the pod) plus one
+Rows: job rows (one per run_arm.sh invocation or other GPU job, written on the pod) plus one
 `pod_overhead` row per pod session, written when the pod stops, for the session time no
-run_arm row covers (setup, idle, debugging). Together they sum to the session's cost without
+job row covers (setup, idle, debugging). Together they sum to the session's cost without
 double counting. Copy the pod's log back with `merge`, never by overwriting the file.
 
 The guard refuses a run when the logged total plus a conservative estimate for this run
 (`estimated_gpu_hours` from the arm config x GPU_USD_PER_HOUR x ESTIMATE_MARGIN) exceeds
 MAX_USD. MAX_USD and GPU_USD_PER_HOUR come from the environment or `.env` (non-secret).
-`COST_LOG` overrides the log path (tests).
+`COST_LOG` overrides the log path (tests). During a queued session, `cap` gives the MAX_USD to
+pass to the next run: MAX_USD minus the session time not yet logged and a reserve for copying
+results back, so the guard also counts the overhead that is only logged when the pod stops.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ import argparse
 import csv
 import os
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -143,23 +146,31 @@ def merge(log: Path, other: Path) -> int:
 
 
 def overhead_hours(log: Path, pod_id: str, start: str, end: str) -> float:
-    """Pod-session hours not covered by this pod's run_arm rows inside [start, end]."""
+    """Pod-session hours not covered by this pod's job rows (any job except pod_overhead)
+    that start inside [start, end]."""
     session = _hours(start, end)
     runs = sum(
         float(r.get("gpu_hours") or 0)
         for r in read_rows(log)
-        if r.get("job") == "run_arm"
+        if r.get("job") not in ("pod_overhead", "")
         and r.get("pod_id") == pod_id
         and start <= r.get("start_utc", "") <= end
     )
     return max(session - runs, 0.0)
 
 
+def effective_cap(
+    log: Path, max_usd: float, rate: float, pod_id: str, start: str, now: str, reserve: float
+) -> float:
+    """MAX_USD minus this session's unlogged overhead (at `rate`) and a reserve."""
+    return max_usd - overhead_hours(log, pod_id, start, now) * rate - reserve
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("total", "check", "append", "merge", "overhead"):
+    for name in ("total", "check", "append", "merge", "overhead", "cap"):
         p = sub.add_parser(name)
         p.add_argument("--log", type=Path, default=None)
     sub.choices["check"].add_argument("--config", required=True)
@@ -170,8 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     oh.add_argument("--gpu-type", default="")
     oh.add_argument("--phase", default="")
     oh.add_argument(
-        "--notes", default="pod session time not covered by run_arm rows (setup, idle, debugging)"
+        "--notes", default="pod session time not covered by job rows (setup, idle, debugging)"
     )
+    cap = sub.choices["cap"]
+    cap.add_argument("--pod-id", required=True)
+    cap.add_argument("--start", required=True)
+    cap.add_argument("--reserve-usd", type=float, default=0.5)
     ap = sub.choices["append"]
     for flag in ("--start", "--end", "--arm", "--seed", "--job"):
         ap.add_argument(flag, required=True)
@@ -189,6 +204,13 @@ def main(argv: list[str] | None = None) -> int:
         ok, msg = check_budget(log, estimate, s.max_usd)
         print(msg)
         return 0 if ok else BLOCKED_EXIT
+    if args.cmd == "cap":
+        now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cap_usd = effective_cap(
+            log, s.max_usd, s.gpu_usd_per_hour, args.pod_id, args.start, now, args.reserve_usd
+        )
+        print(f"{cap_usd:.2f}")
+        return 0
     if args.cmd == "merge":
         print(f"merged {merge(log, args.other)} new rows; total ${total_usd(log):.2f}")
         return 0

@@ -1,0 +1,28 @@
+{
+  "source": "Qian et al., 2025. ToolRL: Reward is All Tool Learning Needs. arXiv:2504.13958v1, Table 1 (BFCL V3 Benchmark Results) and Table 2 (API-Bank Test Results). Transcribed from the arXiv HTML rendering of v1; 3B-scale rows only.",
+  "notes": [
+    "ToolRL's BFCL numbers are BFCL V3 with a prompt-based handler and include multi-turn in Overall Acc; this project runs BFCL v4 single-turn data in function-calling mode, so only the category columns are loosely comparable and Overall Acc is not comparable at all.",
+    "ToolRL's API-Bank data and scoring rule are the ones this project uses (src/eval/apibank.py), so API-Bank is the closest like-for-like comparison, but the models differ.",
+    "ToolRL's SFT rows use 400 (SFT400) or 4k (SFT4k) examples; its SFT400+GRPO starts GRPO from the 400-example SFT model. This project's sft arm uses 3,276 rows and sft_grpo starts from that adapter."
+  ],
+  "columns": {
+    "bfcl": ["Overall Acc", "Non-Live AST Acc", "Non-Live Exec Acc", "Live Acc", "Multi Turn Acc", "Relevance Detection", "Irrelevance Detection"],
+    "apibank": ["Overall Acc", "Level 1", "Level 2", "Level 3"]
+  },
+  "rows": {
+    "Qwen2.5-3B-Instruct": {
+      "Raw": {"bfcl": [33.04, 42.52, 40.80, 53.96, 1.00, 64.71, 56.01], "apibank": [51.59, 59.65, 32.84, 36.64]},
+      "SFT400": {"bfcl": [34.08, 69.29, 61.50, 41.40, 0.00, 94.44, 8.11], "apibank": [52.76, 59.65, 50.75, 32.82]},
+      "SFT4k": {"bfcl": [41.97, 62.85, 54.73, 59.17, 0.75, 77.78, 75.12], "apibank": [50.92, 55.64, 43.28, 40.46]},
+      "SFT400+GRPO": {"bfcl": [46.42, 76.21, 68.93, 64.15, 1.75, 88.89, 71.76], "apibank": [62.48, 68.67, 58.21, 45.80]},
+      "GRPO Cold Start": {"bfcl": [52.98, 81.58, 79.43, 73.78, 3.75, 88.24, 84.85], "apibank": [67.00, 73.43, 67.16, 47.33]}
+    },
+    "Llama-3.2-3B-Instruct": {
+      "Raw": {"bfcl": [22.09, 17.44, 14.57, 43.85, 0.00, 77.78, 66.07], "apibank": [40.54, 44.86, 29.85, 32.82]},
+      "SFT400": {"bfcl": [41.22, 64.27, 62.18, 58.37, 0.75, 66.67, 71.12], "apibank": [52.76, 60.65, 35.82, 37.40]},
+      "SFT4k": {"bfcl": [44.16, 65.42, 67.02, 63.04, 1.38, 77.78, 78.25], "apibank": [43.89, 53.88, 29.85, 20.61]},
+      "SFT400+GRPO": {"bfcl": [42.54, 65.15, 68.98, 59.40, 0.88, 72.22, 65.80], "apibank": [56.78, 63.60, 41.79, 43.51]},
+      "GRPO Cold Start": {"bfcl": [44.10, 74.38, 75.18, 56.86, 1.37, 94.44, 62.23], "apibank": [59.13, 65.66, 52.24, 42.75]}
+    }
+  }
+}

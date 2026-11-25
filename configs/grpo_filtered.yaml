@@ -1,0 +1,9 @@
+inherit: grpo.yaml
+arm: grpo_filtered
+# Ablation of grpo: the only change is the training prompt set. Prompts are kept when the base
+# model's pass rate over 8 samples at temperature 1.0 is in [0.125, 0.875]
+# (src/train/score_prompts.py; kept ids in results/prompt_scores_base/filter.json).
+train_data: data/processed/train_filtered.jsonl
+# Estimate for up to about 1,900 kept prompts: 475 steps x 10.6 s (A100 SXM measured) x 1.15
+# (PCIe allowance) = 1.6 h train, plus 0.7 h evals.
+estimated_gpu_hours: 2.3

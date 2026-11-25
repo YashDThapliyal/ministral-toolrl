@@ -3,6 +3,7 @@
 # cost log row, stop-the-pod reminder. Run from the repo root on the pod:
 #   bash scripts/run_arm.sh <arm> <seed>
 # Arms: base (evals only), sft, grpo, sft_grpo (needs results/sft_seed<N>/adapter), grpo_binary,
+#       grpo_filtered (needs data/processed/train_filtered.jsonl from src.train.score_prompts),
 #       dev (tiny proxy model on the Mac CPU, dry: offline W&B, fake BFCL server, no upload).
 # Rerunning the same command resumes: a finished training is skipped, an interrupted one
 # continues from its latest checkpoint, and evals whose results exist are skipped.
@@ -13,14 +14,14 @@ cd "$(dirname "$0")/.."
 # shellcheck source=scripts/runpod_env.sh
 . scripts/runpod_env.sh
 
-usage() { echo "usage: bash scripts/run_arm.sh <base|sft|grpo|sft_grpo|grpo_binary|dev> <seed>" >&2; exit 2; }
+usage() { echo "usage: bash scripts/run_arm.sh <base|sft|grpo|sft_grpo|grpo_binary|grpo_filtered|dev> <seed>" >&2; exit 2; }
 [ $# -eq 2 ] || usage
 ARM="$1" SEED="$2"
 [[ "$SEED" =~ ^(0|[1-9][0-9]*)$ ]] || usage  # no leading zeros: run names must match the seed
 case "$ARM" in
   base) CONFIG=configs/base.yaml TRAINER=none ;;
   sft) CONFIG=configs/sft.yaml TRAINER=sft ;;
-  grpo | sft_grpo | grpo_binary) CONFIG="configs/$ARM.yaml" TRAINER=grpo ;;
+  grpo | sft_grpo | grpo_binary | grpo_filtered) CONFIG="configs/$ARM.yaml" TRAINER=grpo ;;
   dev) CONFIG=configs/dev_tiny.yaml TRAINER=grpo ;;
   *) usage ;;
 esac
@@ -29,6 +30,10 @@ RUN="${ARM}_seed${SEED}"
 OUT="results/$RUN"
 if [ "$ARM" = sft_grpo ] && [ ! -f "results/sft_seed${SEED}/adapter/adapter_config.json" ]; then
   echo "ERROR: sft_grpo needs results/sft_seed${SEED}/adapter (run: bash scripts/run_arm.sh sft ${SEED})" >&2
+  exit 2
+fi
+if [ "$ARM" = grpo_filtered ] && [ ! -s data/processed/train_filtered.jsonl ]; then
+  echo "ERROR: grpo_filtered needs data/processed/train_filtered.jsonl (src.train.score_prompts filter)" >&2
   exit 2
 fi
 
@@ -72,7 +77,7 @@ log_cost() {  # one row per run_arm invocation, also when it is interrupted
   local gpu
   gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1)
   uv run python scripts/cost_log.py append --log "$COST_FILE" --start "$START" \
-    --end "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arm "$ARM" --seed "$SEED" --job run_arm --phase 07 \
+    --end "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arm "$ARM" --seed "$SEED" --job run_arm --phase "${PHASE:-07}" \
     --pod-id "${RUNPOD_POD_ID:-}" --gpu-type "${gpu:-cpu}" --notes "$1"
 }
 trap 'log_cost "interrupted; failed: ${FAILED[*]-none}"; exit 130' INT

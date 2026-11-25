@@ -120,11 +120,16 @@ class VLLMBackend:
         return [self._to_generation(r.outputs[0]) for r in results]
 
     def _to_generation(self, out: Any) -> Generation:
-        ids = list(out.token_ids)
-        finished = out.finish_reason == "stop"
-        if finished and self.eos_id is not None and (not ids or ids[-1] != self.eos_id):
-            ids.append(self.eos_id)  # vLLM may omit the stop token from token_ids
-        return Generation(ids=tuple(ids), finished=finished)
+        return vllm_generation(out, self.eos_id)
+
+
+def vllm_generation(out: Any, eos_id: int | None) -> Generation:
+    """A Generation from one vLLM CompletionOutput (EOS appended when vLLM dropped it)."""
+    ids = list(out.token_ids)
+    finished = out.finish_reason == "stop"
+    if finished and eos_id is not None and (not ids or ids[-1] != eos_id):
+        ids.append(eos_id)  # vLLM may omit the stop token from token_ids
+    return Generation(ids=tuple(ids), finished=finished)
 
 
 def make_backend(name: str, cfg: dict[str, Any], adapter: str | None, tokenizer: Any) -> Backend:

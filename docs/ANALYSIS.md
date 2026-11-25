@@ -1,0 +1,186 @@
+# Seed-0 diagnostics
+
+All numbers below come from `results/analysis/diagnostics.json`, produced on CPU from the saved seed-0 logs and predictions by:
+
+```bash
+uv run python -m src.report.diagnostics --boot 10000
+```
+
+Every result is **single-seed** (one training run per arm). Confidence intervals are 95% paired bootstrap intervals over evaluation items (10,000 resamples). They capture test-item sampling noise for these particular trained models. They do **not** capture variation between training seeds, so a gap whose interval excludes zero can still disappear on another seed.
+
+Arms: `base` (no training), `sft` (LoRA SFT on the 3,276 training rows), `grpo` (GRPO from base), `sft_grpo` (GRPO starting from the SFT adapter). Both GRPO arms use the same config: 8 generations per prompt, 4 prompts per optimizer step, 819 steps, one epoch, fine-grained reward (format in {0, 1} plus correctness in [-3, 3]), `scale_rewards: group`, `beta: 0`.
+
+## Summary
+
+1. **Most GRPO groups carried no learning signal.** Groups with zero reward variance made up 78.4% of all groups for `grpo` and 85.8% for `sft_grpo`. In 325 of 819 steps (`grpo`) and 438 of 819 steps (`sft_grpo`), all four groups had zero variance, so those steps produced no gradient. The zero-variance fraction rose over training while policy entropy fell by roughly two thirds.
+2. **The GRPO gains came early and then stalled.** On the training prompts (each seen once), `grpo` exact match went from 0.641 (steps 1 to 25) to 0.757 (steps 26 to 50), then averaged 0.737 over steps 101 to 819. `sft_grpo` was flat at about 0.89.
+3. **No sign of partial-credit gaming.** Correctness reward and exact match move together (r = 0.75 and 0.76). Calls per completion stay flat at about 1.5, and completions get shorter. On local val, the over-call rate barely moves (`grpo` 2.2% vs `base` 1.9%).
+4. **API-Bank regressions after GRPO come from refusing to call, not from wrong arguments.** For `sft_grpo` vs `sft`, the gap is -5.0 points [-7.2, -3.0]: 36 items lost and 6 gained. `no_call` errors grew from 18 to 30, mostly through a learned "The given question lacks the parameters..." refusal. For `grpo` vs `base`, the gap is -3.7 points [-6.4, -1.0], with `no_call` errors rising from 10 to 26, mostly at level 3.
+5. **The BFCL gain for `sft_grpo` is the same behavior seen from the other side.** It is more willing to abstain. Pooled irrelevance accuracy improved by +4.7 points over `sft` [3.5, 6.1]. On the 16 live_relevance items, where it should call, it dropped from 93.75 to 75.0. Across all categories pooled, `sft_grpo` vs `sft` is +0.6 [-0.2, 1.4], which is not distinguishable from zero.
+6. **A large share of the SFT gain on API-Bank is value typing, not tool use.** The strict scorer (ToolRL's `==`) fails `40.7128` against gold `"40.7128"`. On normalized accuracy, the `sft` vs `base` gap shrinks from +10.6 to +5.2, and `sft_grpo` vs `base` falls to +0.2 [-2.9, 3.2].
+
+## 1. Zero-variance GRPO groups
+
+TRL logs `frac_reward_zero_std` per step: the fraction of the step's prompt groups (4 groups of 8 completions) whose 8 rewards are identical. Under group-normalized advantages, such a group has zero advantage for every completion and contributes nothing to the policy gradient.
+
+| | `grpo` | `sft_grpo` |
+|---|---|---|
+| Mean fraction of groups with zero variance | 0.784 | 0.858 |
+| Steps 1 to 25 | 0.510 | 0.730 |
+| Last 10% of steps | 0.836 | 0.889 |
+| Steps where all 4 groups had zero variance (no gradient) | 325 / 819 | 438 / 819 |
+| Estimated prompts that produced a gradient (3,276 x (1 - mean)) | about 708 | about 465 |
+| Entropy, first 10% to last 10% | 0.204 to 0.070 | 0.131 to 0.054 |
+| Correlation between zero-variance fraction and exact match, per step | 0.38 | 0.45 |
+
+The positive correlation with exact match says that most zero-variance groups are groups where all 8 samples are already correct. The logs record only aggregates, so the split between "all correct" and "all wrong" groups cannot be measured exactly from them. Measuring it needs a generation pass over the training prompts with the starting policy (this is what the modified config below does).
+
+Effectively, `grpo` learned from about a fifth of the training prompts and `sft_grpo` from about a seventh, while SFT used all 3,276. The rising zero-variance fraction alongside collapsing entropy means the policy samples less diversely as training proceeds, so even prompts it gets partly right stop producing a signal.
+
+Plot: `results/analysis/grpo_training_diagnostics.png`.
+
+## 2. Reward components and partial credit
+
+Training-log means by window (each training prompt is seen once, so these are on prompts the policy has not trained on yet):
+
+| `grpo` | steps 1 to 25 | 26 to 50 | 51 to 100 | 101 to 819 | 720 to 819 |
+|---|---|---|---|---|---|
+| exact match | 0.641 | 0.757 | 0.716 | 0.737 | 0.764 |
+| format reward | 0.922 | 0.963 | 0.957 | 0.959 | 0.959 |
+| correctness reward | 1.997 | 2.490 | 2.253 | 2.377 | 2.421 |
+
+| `sft_grpo` | steps 1 to 25 | 26 to 50 | 51 to 100 | 101 to 819 | 720 to 819 |
+|---|---|---|---|---|---|
+| exact match | 0.851 | 0.894 | 0.900 | 0.895 | 0.893 |
+| format reward | 0.981 | 0.995 | 0.989 | 0.985 | 0.978 |
+| correctness reward | 2.708 | 2.859 | 2.786 | 2.772 | 2.742 |
+
+Partial-credit gaming would show up as correctness reward rising while exact match stays flat, or as the policy emitting extra calls to collect name-overlap credit. Neither happens:
+
+- The per-step correlation between correctness reward and exact match is 0.754 (`grpo`) and 0.759 (`sft_grpo`).
+- Predicted calls per completion: `grpo` 1.51 in the first tenth, 1.51 in the last; `sft_grpo` 1.54 to 1.50.
+- Mean completion length fell from 59.6 to 52.3 tokens (`grpo`) and 56.1 to 53.6 tokens (`sft_grpo`). Truncation stayed under 0.6% of completions.
+
+On local val (363 items: 317 with gold calls, 46 where the correct answer is plain text):
+
+| Arm | exact match | partial-credit rate (call items) | over-call | under-call | no call on a call item | correct abstention (46 items) |
+|---|---|---|---|---|---|---|
+| base | 66.94 | 28.1% | 1.9% | 1.9% | 5.7% | 76.09 |
+| sft | 80.44 | 18.9% | 1.9% | 1.6% | 0.6% | 80.43 |
+| grpo | 76.58 | 22.1% | 2.2% | 1.6% | 1.6% | 82.61 |
+| sft_grpo | 79.89 | 19.6% | 2.2% | 0.6% | 1.6% | 86.96 |
+
+Local val exact-match gaps: `sft` - `base` +13.5 [9.4, 17.9]; `grpo` - `base` +9.6 [5.5, 13.8]; `sft_grpo` - `sft` -0.6 [-2.8, 1.7]; `grpo` - `sft` -3.9 [-6.9, -0.8].
+
+One reward-shaped behavior shows up outside the training distribution. On API-Bank, where every prompt ends with "please only make one tool call", `grpo` emits more than one call on 16.8% of items, against 5.2% for `base`, 1.7% for `sft` and 3.7% for `sft_grpo`. A typical case is chaining `GetUserToken` and then a second call with a placeholder token. ToolRL's API-Bank scorer accepts an item when any predicted call matches, so the extra calls themselves cost nothing on this benchmark. They do show the instruction being ignored. 43% of training rows have more than one gold call (1,402 of 3,276), which plausibly rewards emitting several calls.
+
+## 3. API-Bank
+
+597 items (level 1: 399, level 2: 67, level 3: 131). None were skipped. Each item has exactly one gold call.
+
+Error type per item (first matching rule: parse error, no call, wrong function name, value formatting only, missing parameter, extra parameter, wrong value):
+
+| Error type | base | sft | grpo | sft_grpo |
+|---|---|---|---|---|
+| correct (strict) | 370 | 433 | 348 | 403 |
+| wrong value | 148 | 92 | 134 | 109 |
+| value formatting only (correct after normalization) | 37 | 5 | 38 | 5 |
+| no call (text answer) | 10 | 18 | 26 | 30 |
+| wrong function name | 12 | 30 | 17 | 30 |
+| missing parameter | 8 | 10 | 20 | 10 |
+| extra parameter | 12 | 9 | 14 | 9 |
+| parse error | 0 | 0 | 0 | 1 |
+| strict accuracy | 61.98 | 72.53 | 58.29 | 67.50 |
+| normalized accuracy | 68.17 | 73.37 | 64.66 | 68.34 |
+
+Notable patterns:
+
+- **Value formatting.** 34 of the `base` level-3 failures are numbers emitted as JSON numbers where the gold has strings (`"latitude": 40.7128` vs `"40.7128"`). `grpo` keeps this (33 at level 3). SFT removes it (3).
+- **Year substitution.** Among wrong values, the prediction differs from gold only in the year (`2024-10-15` for `2023-10-15`) for `base` 15, `sft` 1, `grpo` 22 and `sft_grpo` 0 items.
+- **Refusals.** The most common `no_call` openings are, for `grpo`, "I'm sorry, but I currently don't have th..." (20 items). For `sft_grpo` they are "The given question lacks the parameters ..." (12) and "The given question lacks the required ar..." (5). That second template comes from the training data: of the 407 no-call SFT targets in `data/processed/sft_train.jsonl`, 24 start with "The given question lacks". SFT learned the template and GRPO increased its use.
+
+Paired bootstrap gaps (strict accuracy, points, 95% CI, items won / lost):
+
+| Comparison | all 597 | level 1 (399) | level 2 (67) | level 3 (131) |
+|---|---|---|---|---|
+| sft - base | +10.6 [7.0, 14.1] (91 / 28) | +6.0 [2.3, 9.8] | +9.0 [0.0, 19.4] | +25.2 [16.0, 34.4] |
+| grpo - base | -3.7 [-6.4, -1.0] (21 / 43) | -2.8 [-6.0, 0.5] | +1.5 [-3.0, 6.0] | -9.2 [-16.0, -3.1] |
+| sft_grpo - base | +5.5 [2.2, 9.1] (71 / 38) | +1.5 [-1.8, 4.8] | +4.5 [-4.5, 13.4] | +18.3 [7.6, 29.0] |
+| sft_grpo - sft | -5.0 [-7.2, -3.0] (6 / 36) | -4.5 [-7.0, -2.0] | -4.5 [-10.4, 0.0] | -6.9 [-12.2, -1.5] |
+| grpo - sft | -14.2 [-17.6, -11.1] (15 / 100) | -8.8 [-12.5, -5.0] | -7.5 [-16.4, 0.0] | -34.4 [-42.8, -26.7] |
+
+On normalized accuracy: `sft` - `base` +5.2 [2.2, 8.4]; `grpo` - `base` -3.5 [-6.4, -0.7]; `sft_grpo` - `base` +0.2 [-2.9, 3.2]; `sft_grpo` - `sft` -5.0 [-7.2, -3.0]. The two GRPO regressions hold under both scorers. The SFT gain is about half as large once value typing is forgiven. The `sft_grpo` gain over `base` disappears.
+
+## 4. BFCL by category
+
+BFCL v4 single-turn, 3,641 items, accuracy in percent:
+
+| Category | n | base | sft | grpo | sft_grpo |
+|---|---|---|---|---|---|
+| irrelevance | 240 | 75.42 | 78.33 | 77.50 | 82.50 |
+| live_irrelevance | 884 | 73.30 | 73.08 | 73.30 | 77.94 |
+| live_relevance | 16 | 93.75 | 93.75 | 100.00 | 75.00 |
+| live_simple | 258 | 71.71 | 81.40 | 75.58 | 78.29 |
+| live_multiple | 1053 | 70.18 | 75.59 | 66.00 | 75.02 |
+| live_parallel | 16 | 75.00 | 87.50 | 31.25 | 75.00 |
+| live_parallel_multiple | 24 | 70.83 | 75.00 | 79.17 | 79.17 |
+| simple_python | 400 | 92.75 | 92.75 | 93.25 | 93.00 |
+| simple_java | 100 | 51.00 | 66.00 | 62.00 | 62.00 |
+| simple_javascript | 50 | 48.00 | 74.00 | 62.00 | 62.00 |
+| multiple | 200 | 93.00 | 96.00 | 94.50 | 94.50 |
+| parallel | 200 | 88.50 | 94.00 | 93.50 | 93.50 |
+| parallel_multiple | 200 | 84.50 | 89.50 | 89.50 | 89.50 |
+| all pooled | 3641 | 76.22 | 80.20 | 76.49 | 80.80 |
+
+Abstention categories. On irrelevance items any call is a failure. On live_relevance a call is required.
+
+| Items where the model emitted a call | base | sft | grpo | sft_grpo |
+|---|---|---|---|---|
+| irrelevance (240) | 60 | 52 | 54 | 42 |
+| live_irrelevance (884) | 237 | 238 | 236 | 195 |
+| live_relevance (16) | 15 | 15 | 16 | 12 |
+
+Paired bootstrap gaps (points, 95% CI):
+
+| Comparison | irrelevance pooled (1124) | abstention pooled (1140) | live_multiple (1053) | all pooled (3641) |
+|---|---|---|---|---|
+| sft - base | +0.4 [-1.8, 2.7] | +0.4 [-1.8, 2.6] | +5.4 [2.9, 8.0] | +4.0 [2.8, 5.2] |
+| grpo - base | +0.4 [-1.7, 2.5] | +0.5 [-1.6, 2.6] | -4.2 [-6.8, -1.5] | +0.3 [-1.0, 1.6] |
+| sft_grpo - base | +5.2 [2.9, 7.4] | +4.8 [2.6, 7.0] | +4.8 [2.3, 7.5] | +4.6 [3.4, 5.9] |
+| sft_grpo - sft | +4.7 [3.5, 6.1] | +4.4 [3.2, 5.7] | -0.6 [-2.1, 1.0] | +0.6 [-0.2, 1.4] |
+| grpo - sft | 0.0 [-1.6, 1.7] | +0.1 [-1.5, 1.8] | -9.6 [-12.1, -7.2] | -3.7 [-4.7, -2.7] |
+
+Reading:
+
+- The `sft_grpo` BFCL advantage is entirely an abstention shift: fewer calls on irrelevant prompts, and also fewer on the live_relevance prompts that need one (12 of 16 vs 15 of 16). With n = 16 the live_relevance drop is not reliable on its own. It does match the API-Bank `no_call` increase, though.
+- SFT alone does not change abstention on BFCL (+0.4, CI spans zero).
+- `grpo` (from base) improves the non-live AST categories about as much as SFT does (parallel +5.0 [0.5, 10.0], parallel_multiple +5.0 [0.5, 9.5]) but loses on live_multiple (-4.2) and on the 16 live_parallel items (31.25 vs 75.0). Overall it is flat against `base`.
+
+## Recommendation: modified GRPO before more seeds
+
+Running more seeds of the current GRPO config would measure, with more precision, a config in which 78% to 86% of groups gave no gradient. The diagnostics point at a specific fault in the training signal, so fix that first. Then spend seeds on the configs that will appear in the report.
+
+### Costs at $1.39/hr
+
+Measured hours (seed 0): SFT training 0.45 h (`train_summary.json` wall clock 1,612 s), `grpo` training 2.41 h (8,665 s), `sft_grpo` training 2.62 h (9,418 s). The eval pass (local val, API-Bank, BFCL) is 0.70 h per arm, derived from the `tier2_3` cost row (4.463 h) minus the two training wall clocks, divided by two. Pod setup is assumed at 0.5 h per session (not measured cleanly; the Phase 06 session included debugging). The measured A100 SXM rate was $2.19/hr, so the same plans at that rate cost about 1.58 times as much.
+
+| Option | What runs | GPU hours | Cost at $1.39/hr |
+|---|---|---|---|
+| A. More seeds, current config | `sft`, `grpo`, `sft_grpo`, seeds 1 and 2 (6 runs) + setup | 2 x (1.15 + 3.11 + 3.32) + 0.5 = 15.7 | about $21.80 |
+| **B. Modified GRPO, seed 0** | prefilter pass + `grpo_filtered` + `sft_grpo_filtered` + setup (estimate) | about 4.2 | about $5.90 |
+| B + SFT seeds 1 and 2 (same pod session) | B plus 2 x `sft` | about 6.5 | about $9.10 |
+| C. Seeds 1 and 2 of whichever GRPO variants B selects | 4 GRPO runs at the filtered sizes | about 6.5 | about $9.00 |
+
+Option B, estimated:
+
+- **Prefilter.** Sample 8 completions per training prompt at temperature 1.0 from each starting policy (base, and base + SFT adapter) with vLLM, score them with the training reward, and drop prompts whose 8 rewards are identical. The starting zero-variance rates (0.51 for base and 0.73 for SFT, steps 1 to 25) suggest keeping about 1,600 prompts for `grpo` and about 880 for `sft_grpo`. The pass is estimated at 0.5 h for both policies; that time is not measured.
+- **Training.** One epoch on the filtered set at the measured 10.6 s per step and 4 prompts per step: about 1.2 h (`grpo`) and 0.65 h (`sft_grpo`), plus a 0.7 h eval pass each.
+- **Guard.** `scripts/run_arm.sh` checks `estimated_gpu_hours` x rate x 1.3, so the new configs need their own `estimated_gpu_hours`.
+
+Recommended order:
+
+1. **Option B together with SFT seeds 1 and 2 in one pod session** (about $9.10 at $1.39/hr). SFT is the strongest arm and the cheapest to repeat, and every comparison uses it as the reference.
+2. **Then option C** for whichever GRPO variant is better on seed 0 (about $9.00).
+3. **Keep the reward unchanged in B.** Changing the prompt set and the reward together would confound the comparison. The abstention drift (the refusal template, API-Bank `no_call` rising) is a separate, second change. The training set is 12.4% no-call rows (407 of 3,276), and on those the reward gives +4 total for any text and -3 for any call, so a lower no-call weight is the obvious candidate.
+
+TRL 1.18's `GRPOConfig` has no option that drops zero-variance groups during training (checked `trl/trainer/grpo_config.py`), so the filter has to run offline before training. Online resampling (DAPO-style dynamic sampling) would need a custom trainer subclass. That is more code and more risk than this project's budget justifies right now.
