@@ -1,0 +1,48 @@
+{
+  "run_name": "sft_seed0",
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "model_revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+  "adapter": "results/sft_seed0/adapter",
+  "backend": "vllm",
+  "max_new_tokens": 512,
+  "decoding": "greedy",
+  "n_items": 363,
+  "metrics": {
+    "n": 363,
+    "format_rate": 0.9696969696969697,
+    "exact_match_rate": 0.8044077134986226,
+    "mean_reward": 3.5200738325357728,
+    "mean_correctness": 2.550376862838803,
+    "parse_rate": 0.9944903581267218,
+    "parse_errors": {
+      "malformed_json": 1,
+      "truncated": 1
+    },
+    "by_source": {
+      "hammer": {
+        "n": 66,
+        "format_rate": 1.0,
+        "exact_match_rate": 0.7575757575757576,
+        "mean_reward": 3.573676702085793,
+        "mean_correctness": 2.573676702085793,
+        "parse_rate": 1.0
+      },
+      "toolace": {
+        "n": 165,
+        "format_rate": 0.9393939393939394,
+        "exact_match_rate": 0.806060606060606,
+        "mean_reward": 3.3703170513696827,
+        "mean_correctness": 2.4309231119757433,
+        "parse_rate": 0.9939393939393939
+      },
+      "xlam": {
+        "n": 132,
+        "format_rate": 0.9924242424242424,
+        "exact_match_rate": 0.8257575757575758,
+        "mean_reward": 3.680468374218374,
+        "mean_correctness": 2.6880441317941317,
+        "parse_rate": 0.9924242424242424
+      }
+    }
+  }
+}

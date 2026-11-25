@@ -1,0 +1,11 @@
+{
+  "arm": "sft_grpo",
+  "seed": 0,
+  "reward": "fine_grained",
+  "train_prompts": 3276,
+  "lora_targets": 182,
+  "init_adapter": "results/sft_seed0/adapter",
+  "global_steps": 819,
+  "wall_clock_s": 9417.545236110687,
+  "adapter": "SFT adapter + GRPO adapter concatenated (rank r_sft + r_grpo)"
+}

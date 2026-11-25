@@ -1,0 +1,10 @@
+T23 start 2026-11-25T11:39:26Z
+T23 sft_train exit 0 2026-11-25T12:08:52Z
+T23 sft_seed0 local exit 0 2026-11-25T12:11:45Z
+T23 sft_seed0 apibank exit 0 2026-11-25T12:15:56Z
+T23 sft_seed0 bfcl exit 0 2026-11-25T12:35:19Z
+T23 sft_grpo_train exit 0 2026-11-25T15:21:54Z
+T23 sft_grpo_seed0 local exit 0 2026-11-25T15:36:58Z
+T23 sft_grpo_seed0 apibank exit 0 2026-11-25T15:44:55Z
+T23 sft_grpo_seed0 bfcl exit 0 2026-11-25T16:06:56Z
+T23 done 2026-11-25T16:06:56Z

@@ -1,5 +1,27 @@
 # PROGRESS
 
+## Needs human
+Phases 01 to 07 pass and are committed. Tier 1 to 3 (seed 0 of base, grpo, sft, sft_grpo) ran on RunPod on 2026-11-25. The pod is stopped. All results and adapters are on the Mac (checksum-verified) and in private Hugging Face repos.
+
+Decisions needed before more work:
+1. **More seeds or report now.** Tier 4 (grpo seeds 1, 2) and Tier 5 (sft, sft_grpo seeds 1, 2) are about $32 at $2.19/hr (RUNBOOK section 3). Phase 08 (report) can start on seed-0 results, but single-seed differences under about 2 points are within noise.
+2. **RunPod balance is $3.21.** The next tier needs a top-up first. The guard allows it: the logged total is $21.71 of `MAX_USD` $60.
+3. **The stopped pod `4wz4pj7gpmbf8g` still bills for its 60GB volume disk** (a few cents per hour, stopped rate). It holds about 30GB of intermediate checkpoints and the model cache, none of which the report needs. Terminate it in the console when you no longer want to resume from it. Reusing it saves about 10 minutes of setup.
+4. **The local `.env` still sets `GPU_USD_PER_HOUR=1.39`.** The measured A100 SXM rate is 2.19 (`.env.example`, DECISIONS [07]). Update it so local `cost_log.py check` estimates are right.
+
+Seed-0 results (full tables in the Phase 07 notes and `results/*_seed0/`):
+
+| Arm | Local val exact (363) | API-Bank overall (597) | BFCL pooled (3641) |
+|---|---|---|---|
+| base | 66.9 | 62.0 | 76.2 |
+| grpo | 76.6 | 58.3 | 76.5 |
+| sft | **80.4** | **72.5** | 80.2 |
+| sft_grpo | 79.9 | 67.5 | **80.8** |
+
+Observations, seed 0 only, not yet claims:
+- GRPO from base gains in-distribution (+9.7 exact) but not on BFCL (+0.3) and loses on API-Bank (-3.7).
+- GRPO after SFT also loses on API-Bank (-5.0 vs sft). Its BFCL gain over SFT (+0.6) is concentrated in the irrelevance categories (+4.2 and +4.8).
+
 **Current phase:** 08 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
@@ -13,9 +35,13 @@
 - [x] 07 RunPod scripts and runbook
 - [ ] 08 Results, report, release (after real runs)
 
-## Run log (human fills in)
+## Run log
 | Tier | Arm | Seed | Date | GPU hours | Cost | BFCL overall | Notes |
 |---|---|---|---|---|---|---|---|
+| 1 | base | 0 | 2026-11-25 | in tier 1 row | in tier 1 row | 76.2 | evals only |
+| 1 | grpo | 0 | 2026-11-25 | 3.482 (tier 1 total) | $7.63 (tier 1 total) | 76.5 | 819 steps, 2 h 24 m training |
+| 2 | sft | 0 | 2026-11-25 | in tier 2-3 row | in tier 2-3 row | 80.2 | 410 steps, 27 m training |
+| 3 | sft_grpo | 0 | 2026-11-25 | 4.463 (tiers 2-3 total) | $9.77 (tiers 2-3 total) | 80.8 | 819 steps, 2 h 37 m training |
 
 ## Handoff notes
 (Each phase appends: what was built, key files and interfaces, commands, gotchas.)
@@ -213,11 +239,11 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - Checkpoints are about 10GB per GRPO run (16 saves). The 60GB pod volume fits about four GRPO runs: delete finished runs' checkpoints between sessions.
 - On the Mac, another local service was holding port 8765. `BFCL_PORT` overrides the port.
 
-**Real runs so far** (Tier 1 to 3, seed 0, made with the equivalent commands before `run_arm.sh` existed; outputs in `results/{base,grpo,sft}_seed0/` (`sft_grpo_seed0` is still training on the pod), adapters also in private HF repos `<hf-user>/ministral-3b-toolrl-<run>`):
+**Real runs so far** (Tier 1 to 3, seed 0, made with the equivalent commands before `run_arm.sh` existed; outputs in `results/{base,grpo,sft,sft_grpo}_seed0/`, adapters also in private HF repos `<hf-user>/ministral-3b-toolrl-<run>`):
 
 | Arm | Local val exact | API-Bank overall | BFCL pooled (3641) |
 |---|---|---|---|
 | base | 66.9 | 62.0 | 76.2 |
 | grpo s0 | 76.6 | 58.3 | 76.5 |
 | sft s0 | 80.4 | 72.5 | 80.2 |
-| sft_grpo s0 | TBD | TBD | TBD |
+| sft_grpo s0 | 79.9 | 67.5 | 80.8 |

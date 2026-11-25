@@ -1,2 +1,5 @@
 start_utc,end_utc,phase,job,arm,seed,pod_id,gpu_type,usd_per_hour,gpu_hours,usd,notes
 2026-11-25T06:17:45Z,2026-11-25T08:10:13Z,06,runpod_smoke + vLLM path checks,,,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,1.874,4.11,secure cloud US-MO-1; same pod continues into Tier 1; RunPod billing lagged at 08:2x (2.45 through 08:00) - reconcile at pod stop
+2026-11-25T08:10:13Z,2026-11-25T11:39:10Z,07,tier1,base+grpo,0,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,3.482,7.63,"base evals, grpo train (2h24m) and evals; base API-Bank/BFCL rerun after missing benchmark files"
+2026-11-25T11:39:10Z,2026-11-25T16:06:56Z,07,tier2_3,sft+sft_grpo,0,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,4.463,9.77,"sft train (27m) and evals, sft_grpo train (2h37m) and evals"
+2026-11-25T16:06:56Z,2026-11-25T16:12:27Z,07,pod_overhead,,,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,0.092,0.20,"copy results back, checksum verify, stop pod. Session check: pod uptime 35682 s (9.912 h); RunPod balance 25.00 to 3.21 (21.79 spent incl. disk 0.17)"
