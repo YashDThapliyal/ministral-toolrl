@@ -1,15 +1,21 @@
 # PROGRESS
 
-## Needs human
-Phases 01 to 07 pass and are committed. Tier 1 to 3 (seed 0 of base, grpo, sft, sft_grpo) ran on RunPod on 2026-11-25. The pod is stopped. All results and adapters are on the Mac (checksum-verified) and in private Hugging Face repos.
+## Summary (2026-11-25, in progress)
+- **Seed-0 runs are done** for base, sft, grpo and sft_grpo, all single-seed. The old pod `4wz4pj7gpmbf8g` is terminated, confirmed by a list-pods read. Logged spend is $21.96 (`results/cost_log.csv`, including a $0.25 stopped-disk row).
+- **Diagnostics (CPU) are done:** `docs/ANALYSIS.md`. 78% (`grpo`) and 86% (`sft_grpo`) of GRPO groups had zero reward variance. No partial-credit gaming. GRPO's API-Bank losses come from refusing to call. The BFCL gain of `sft_grpo` comes from abstaining more.
+- **Phase 08 draft is committed** (`a5de884`, seed-0 only, every number marked single-seed):
+  - `REPORT.md`, `README.md`
+  - `src/report/{aggregate,plots,diagnostics}.py`
+  - `results/summary/`, ToolRL reference rows in `results/reference/`
+  - Model cards: `scripts/model_card.py`
+- **Running next: the filtered-prompt experiment**, with up to $25 pre-approved and `MAX_USD` 47. Steps:
+  - Score every training prompt with the base model (8 samples).
+  - `grpo_filtered` seed 0, on prompts with pass rate in [0.125, 0.875].
+  - Then, as budget allows: sft and sft_grpo seeds 1 and 2, then grpo_filtered seeds 1 and 2.
+  - One continuous queue: `scripts/queue_filtered.sh`, with the pod-side backstop `scripts/pod_backstop.sh`.
+- **Needs human:** `.env` cannot be edited from this session because the permission settings deny it. Run `sed -i '' -e 's/^MAX_USD=.*/MAX_USD=47/' -e 's/^GPU_USD_PER_HOUR=.*/GPU_USD_PER_HOUR=1.39/' .env` yourself. Pod runs get both values explicitly, so the cap holds either way.
 
-Decisions needed before more work:
-1. **More seeds or report now.** Tier 4 (grpo seeds 1, 2) and Tier 5 (sft, sft_grpo seeds 1, 2) are about $32 at $2.19/hr (RUNBOOK section 3). Phase 08 (report) can start on seed-0 results, but single-seed differences under about 2 points are within noise.
-2. **RunPod balance is $3.21.** The next tier needs a top-up first. The guard allows it: the logged total is $21.71 of `MAX_USD` $60.
-3. **The stopped pod `4wz4pj7gpmbf8g` still bills for its 60GB volume disk** (a few cents per hour, stopped rate). It holds about 30GB of intermediate checkpoints and the model cache, none of which the report needs. Terminate it in the console when you no longer want to resume from it. Reusing it saves about 10 minutes of setup.
-4. **The local `.env` still sets `GPU_USD_PER_HOUR=1.39`.** The measured A100 SXM rate is 2.19 (`.env.example`, DECISIONS [07]). Update it so local `cost_log.py check` estimates are right.
-
-Seed-0 results (full tables in the Phase 07 notes and `results/*_seed0/`):
+Seed-0 results, single-seed (full tables in `results/summary/table.md`):
 
 | Arm | Local val exact (363) | API-Bank overall (597) | BFCL pooled (3641) |
 |---|---|---|---|
@@ -17,10 +23,6 @@ Seed-0 results (full tables in the Phase 07 notes and `results/*_seed0/`):
 | grpo | 76.6 | 58.3 | 76.5 |
 | sft | **80.4** | **72.5** | 80.2 |
 | sft_grpo | 79.9 | 67.5 | **80.8** |
-
-Observations, seed 0 only, not yet claims:
-- GRPO from base gains in-distribution (+9.7 exact) but not on BFCL (+0.3) and loses on API-Bank (-3.7).
-- GRPO after SFT also loses on API-Bank (-5.0 vs sft). Its BFCL gain over SFT (+0.6) is concentrated in the irrelevance categories (+4.2 and +4.8).
 
 **Current phase:** 08 (source of truth: `uv run python scripts/mark_phase.py --status`)
 

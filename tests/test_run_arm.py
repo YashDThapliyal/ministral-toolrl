@@ -226,3 +226,24 @@ def test_upload_refuses_existing_public_repo(
     monkeypatch.setattr(huggingface_hub, "HfApi", lambda: api)
     monkeypatch.setattr(upload_hf, "ROOT", tmp_path)
     assert upload_hf.upload("grpo_seed0", dry=False) == 1 and not commits
+
+
+def test_model_card_uses_result_files_and_is_uploaded_as_readme(tmp_path: Path) -> None:
+    import json
+
+    import model_card
+
+    run = tmp_path / "grpo_seed3"
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    metrics = {"overall_acc": 61.5, "normalized_overall_acc": 66.0,
+               "levels": {lv: {"acc": 50.0} for lv in ("lv1", "lv2", "lv3")}}  # fmt: skip
+    (run / "apibank.json").write_text(json.dumps({"metrics": metrics}))
+    (run / "train_summary.json").write_text(
+        json.dumps({"global_steps": 819, "train_prompts": 3276})
+    )
+    text = model_card.card(run)
+    assert "| API-Bank, strict (597 items) | 61.50 |" in text and "TBD" in text
+    assert "seed 3" in text and "Steps: 819" in text
+    (run / "MODEL_CARD.md").write_text(text)
+    assert (run / "MODEL_CARD.md", "README.md") in upload_hf.upload_plan(run)

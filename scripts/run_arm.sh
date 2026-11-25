@@ -119,6 +119,7 @@ fi
 if [ -n "$ADAPTER" ] && [ ${#FAILED[@]} -eq 0 ]; then
   step_log "upload to Hugging Face (private)"
   uv run python scripts/plot_run.py "$OUT" > /dev/null 2>&1 || true
+  uv run python scripts/model_card.py "$RUN" > /dev/null 2>&1 || true
   uv run python scripts/upload_hf.py "$RUN" ${UPLOAD_EXTRA[@]+"${UPLOAD_EXTRA[@]}"} 2>&1 \
     | tee -a "$OUT/logs/upload.log" || FAILED+=(upload)
 fi

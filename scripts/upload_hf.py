@@ -49,6 +49,8 @@ def upload_plan(run_dir: Path) -> list[tuple[Path, str]]:
         raise FileNotFoundError(f"no adapter in {adapter}")
     plan = [(p, p.name) for p in sorted(adapter.iterdir()) if p.is_file()]
     plan = [(p, d) for p, d in plan if p.name not in SKIP_ADAPTER]
+    if (run_dir / "MODEL_CARD.md").is_file():
+        plan.append((run_dir / "MODEL_CARD.md", "README.md"))
     plan += [(run_dir / n, f"results/{n}") for n in RESULT_FILES if (run_dir / n).is_file()]
     for d in RESULT_DIRS:
         for p in sorted((run_dir / d).rglob("*")) if (run_dir / d).is_dir() else []:
