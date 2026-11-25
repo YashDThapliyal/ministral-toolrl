@@ -14,6 +14,30 @@ log = logging.getLogger(__name__)
 
 WEIGHT_IGNORE_PATTERNS: tuple[str, ...] = ("consolidated.safetensors",)
 
+# vLLM's "auto" formats switch to Mistral's native checkpoint (consolidated.safetensors, 7.7GB
+# extra) whenever the repo ships one; the HF format matches the weights we download and the
+# parameter names TRL syncs into the colocated engine.
+VLLM_HF_FORMAT: dict[str, str] = {"load_format": "hf", "config_format": "hf"}
+# The "hf" format downloads every *.safetensors file (consolidated.safetensors included) and
+# only drops the duplicate after the download; vLLM's own default ignore is kept.
+VLLM_IGNORE_PATTERNS: list[str] = ["original/**/*", *WEIGHT_IGNORE_PATTERNS]
+
+
+def vllm_load_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
+    """vLLM engine keyword arguments that load the pinned HF-format checkpoint, text only.
+
+    For Ministral (a vision-language class) images are disabled: otherwise vLLM profiles a
+    dummy image through the HF processor at start-up, which fails for this checkpoint.
+    """
+    kw: dict[str, Any] = {
+        **VLLM_HF_FORMAT,
+        "ignore_patterns": list(VLLM_IGNORE_PATTERNS),
+        **model_kwargs(cfg),
+    }
+    if cfg.get("model_class") == "Mistral3ForConditionalGeneration":
+        kw["limit_mm_per_prompt"] = {"image": 0}
+    return kw
+
 
 def model_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
     """`from_pretrained` keyword arguments for the configured checkpoint."""

@@ -1,0 +1,2 @@
+start_utc,end_utc,phase,job,arm,seed,pod_id,gpu_type,usd_per_hour,gpu_hours,usd,notes
+2026-11-25T06:17:45Z,2026-11-25T08:10:13Z,06,runpod_smoke + vLLM path checks,,,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,1.874,4.11,secure cloud US-MO-1; same pod continues into Tier 1; RunPod billing lagged at 08:2x (2.45 through 08:00) - reconcile at pod stop

@@ -1,0 +1,2 @@
+{"mean_category_accuracy": 0.7730769230769231, "pooled_accuracy": 0.7698412698412699, "n_items": 252}
+wrote /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl.json

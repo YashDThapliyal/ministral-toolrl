@@ -1,0 +1,87 @@
+{
+  "n": 10,
+  "parse_rate": 1.0,
+  "expected_kind_rate": 0.9,
+  "outputs": [
+    {
+      "id": "rlla-0028",
+      "completion": "[TOOL_CALLS]get_information_of_a_particular_post[ARGS]{\"postid\": \"123456\"}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0034",
+      "completion": "[TOOL_CALLS]ZfFRvx64zG3ADAc[ARGS]{\"Et7vEHF0\": 15, \"ZMrT3\": 8, \"vyoG71m\": 7}[TOOL_CALLS]V3Xxd[ARGS]{\"YC6WQau\": \"B005\", \"7yenVX1O\": [2, 6, 10], \"D7pjreXwrr\": \"static\"}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0035",
+      "completion": "[TOOL_CALLS]project_population[ARGS]{\"current_pop\": 500000, \"num_years\": 10, \"annual_growth\": 2}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2024}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2025}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2026}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2027}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2028}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2029}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2030}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2031}[TOOL_CALLS]is_leap_year[ARGS]{\"year\": 2032}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0065",
+      "completion": "[TOOL_CALLS]get_product[ARGS]{\"is_id\": 13579}[TOOL_CALLS]whois[ARGS]{\"domain\": \"yahoo.com\"}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0116",
+      "completion": "[TOOL_CALLS]nearby_superchargers[ARGS]{\"lng\": 11.51655, \"lat\": 3.847787, \"radius\": 10}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0122",
+      "completion": "[TOOL_CALLS]Get_All_Active_Users[ARGS]{}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0123",
+      "completion": "[TOOL_CALLS]Search_Products_on_Amazon[ARGS]{\"criteria\": \"wireless headphones\", \"countryCode\": \"US\", \"page\": 1}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0126",
+      "completion": "It seems you provided phone numbers without country codes. To verify them accurately, I need the full international format (e.g., `+11234567890` for US numbers).\n\nCould you please provide the correct country codes for:\n- **1234567890** (e.g., `+1` for the US, `+44` for the UK, etc.)?\n- **9876543210**?</s>",
+      "parsed": true,
+      "kind": "text",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0127",
+      "completion": "[TOOL_CALLS]lSH42[ARGS]{\"xEt0iw\": \"(())\"}[TOOL_CALLS]B69Y4[ARGS]{\"y9BpiBcHd\": [1, -2, 3, 10, -2, 1]}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    },
+    {
+      "id": "rlla-0128",
+      "completion": "[TOOL_CALLS]postalcode[ARGS]{\"postal_code\": \"90210\"}[TOOL_CALLS]logs[ARGS]{\"page\": \"3\"}</s>",
+      "parsed": true,
+      "kind": "calls",
+      "parse_error": null,
+      "expected": "calls"
+    }
+  ]
+}

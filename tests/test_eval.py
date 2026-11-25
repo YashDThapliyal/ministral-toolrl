@@ -531,3 +531,63 @@ def test_bfcl_fails_when_server_errors(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="BFCL runner failed"):
         bfcl.main(argv)
     assert "requests failed during inference" in (tmp_path / "e" / "bfcl_runner.log").read_text()
+
+
+def test_batched_greedy_matches_unbatched() -> None:
+    import torch
+    from transformers import GPT2Config, GPT2LMHeadModel
+
+    from src.eval.backends import TransformersBackend
+
+    torch.manual_seed(0)
+    model = GPT2LMHeadModel(
+        GPT2Config(n_layer=2, n_head=2, n_embd=32, vocab_size=50, n_positions=64)
+    )
+    model.eval()
+    prompts = [[5, 6, 7, 8, 9], [10], [11, 12, 13], [14, 15]]
+    one = TransformersBackend(model, eos_id=2, pad_id=0, batch_size=1).generate(prompts, 8)
+    many = TransformersBackend(model, eos_id=2, pad_id=0, batch_size=3).generate(prompts, 8)
+    assert one == many
+
+
+# ------------------------------------------------------------------ vLLM checkpoint format
+
+
+def test_vllm_load_kwargs_force_hf_format_and_pin_revision() -> None:
+    from src.common.modeling import vllm_load_kwargs
+
+    kw = vllm_load_kwargs({"model_id": "m/x", "model_revision": "abc"})
+    assert kw == {
+        "load_format": "hf",
+        "config_format": "hf",
+        "ignore_patterns": ["original/**/*", "consolidated.safetensors"],
+        "revision": "abc",
+    }
+    assert "revision" not in vllm_load_kwargs({"model_id": "m/x"})
+
+
+def test_vllm_engine_kwargs_use_hf_format() -> None:
+    from src.eval.backends import vllm_engine_kwargs
+
+    cfg = {
+        "model_id": "m/x",
+        "model_revision": "abc",
+        "model_class": "Mistral3ForConditionalGeneration",
+    }
+    kw = vllm_engine_kwargs(cfg, adapter=None)
+    assert kw["load_format"] == "hf" and kw["config_format"] == "hf" and kw["revision"] == "abc"
+    assert kw["tokenizer_mode"] == "mistral" and "enable_lora" not in kw
+
+
+def test_vllm_command_uses_hf_format() -> None:
+    joined = " ".join(bfcl.vllm_command({"model_id": "m/x"}, None, 1))
+    assert "--load-format hf" in joined and "--config-format hf" in joined
+    assert "--ignore-patterns original/**/* consolidated.safetensors" in joined
+
+
+def test_vllm_load_kwargs_disable_images_for_ministral() -> None:
+    from src.common.modeling import vllm_load_kwargs
+
+    kw = vllm_load_kwargs({"model_id": "m/x", "model_class": "Mistral3ForConditionalGeneration"})
+    assert kw["limit_mm_per_prompt"] == {"image": 0}
+    assert "limit_mm_per_prompt" not in vllm_load_kwargs({"model_id": "m/x"})

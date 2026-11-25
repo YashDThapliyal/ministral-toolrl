@@ -1,0 +1,10 @@
+{
+  "arm": "smoke_tiny",
+  "seed": 0,
+  "reward": "fine_grained",
+  "train_prompts": 20,
+  "lora_targets": 168,
+  "init_adapter": null,
+  "global_steps": 30,
+  "wall_clock_s": 231.1792721748352
+}

@@ -1,0 +1,4 @@
+# Phase 06 smoke test on a RunPod A100 80GB: Ministral in BF16, loaded as in the real runs.
+inherit: base.yaml
+arm: smoke
+eval_batch_size: 16

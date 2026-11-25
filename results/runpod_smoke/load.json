@@ -1,0 +1,14 @@
+{
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "model_revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+  "model_class": "Mistral3ForConditionalGeneration",
+  "parameters": 3849090048,
+  "param_dtypes": [
+    "torch.bfloat16"
+  ],
+  "device": "cuda",
+  "load_seconds": 15.1,
+  "torch": "2.14.0+cu130",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "gpu_memory_allocated_gb": 7.7
+}

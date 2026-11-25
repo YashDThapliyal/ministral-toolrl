@@ -1,26 +1,34 @@
-# Phase 06: Colab smoke test (human-run)
+# Phase 06: GPU smoke test on RunPod (Claude-run)
 
-**Runs on:** you write the notebook; the human runs it on free Colab (T4). **SPEC sections to read:** 4, 10.
+**Runs on:** one RunPod **A100 80GB** pod, created and stopped by Claude Code through the Runpod MCP after the human approves the create (see CLAUDE.md, RunPod section, and DECISIONS [06]). The file name keeps its original `colab` name; Colab is now only a manual alternative. **SPEC sections to read:** 4, 10.
 
 ## Goal
-Confirm on a real GPU, for free, that Ministral works with our pipeline before any money is spent.
+Confirm on the production GPU, at low cost, that Ministral works with our pipeline before the real runs. Ministral loads in **BF16** exactly as in the real runs; there is no 4-bit path and no bitsandbytes.
 
-## Tasks (write `notebooks/colab_smoke.ipynb`)
-1. Setup cell: clone the repo, install deps (including `bitsandbytes`), read `HF_TOKEN` from Colab secrets (never printed).
-2. Load the chosen Ministral checkpoint in 4-bit (T4 has no BF16 support). Print parameter count and memory used.
-3. Format check: generate on 10 val prompts with greedy decoding; parse each with `src/reward/parse.py`; print the parse success rate and 2 raw outputs.
-4. Baseline: local val eval on 100 items with the Transformers backend. Save JSON to Drive.
-5. Tiny GRPO check: run `dev_tiny.yaml` GRPO for about 30 steps on the T4 and plot mean reward. It should trend up; if flat, flag it.
-6. Final cell: a pass/fail checklist matching the RUNBOOK gate.
+## Tasks
+1. `scripts/smoke_steps.py` (resumable steps, each skips outputs that exist):
+   - `ministral`: load Ministral in BF16 on CUDA (`load.json`: class, parameter count, dtypes, GPU memory); greedy outputs on 10 val prompts with the parse rate (`format.json`); baseline local val eval on 100 items with the Transformers backend (`local_val.json`, `local_val_predictions.jsonl`).
+   - `tiny`: proxy-model (`configs/smoke_tiny.yaml`) eval on 40 val items, GRPO for 30 steps on 20 prompts with the reward curve, eval again with the adapter.
+2. `scripts/smoke_gate.py`: the gate below, written to `gate.json`; exit 1 on failure.
+3. `scripts/runpod_setup.sh`: driver check (CUDA 13 or newer), uv, `uv sync --group gpu`, the BFCL env, key check (present/missing only), pinned checkpoint download to the volume, data checked against the committed manifest, import test. `SETUP_DRY=1` runs the non-GPU parts on the Mac.
+4. `scripts/runpod_smoke.sh`: reward check, both smoke steps, the gate and `timing.json`, all logged to `results/runpod_smoke/smoke.log`. `SMOKE_DRY=1` runs it on the Mac CPU with the proxy model.
+5. With approval: create a 1x A100 80GB pod (PyTorch template, CUDA 13 floor, 60GB pod volume disk at `/workspace`; the human chose no network volume, `HF_TOKEN` and `WANDB_API_KEY` as RunPod secret references), run setup and smoke, copy `results/runpod_smoke/` back, stop the pod, and log GPU hours and cost in `results/cost_log.csv`.
 
-## Acceptance checks (local, by you)
-- The notebook is valid JSON, runs top to bottom in a dry mode on the Mac with the tiny model (`SMOKE_DRY=1` skips GPU-only cells).
+## Budget and safety
+- The whole project stays under `MAX_USD` (from `.env`), summed over `results/cost_log.csv`. The smoke test is expected to take about one GPU hour.
+- The pod is stopped as soon as the job finishes or fails.
+- Secrets reach the pod only as RunPod secret references and are never printed, logged or synced back.
+
+## Gate (pass = mark the phase with finish-phase and continue to Phase 07)
+- Ministral loads in BF16 on CUDA.
+- More than 50% of the 10 greedy outputs parse.
+- The 100-item baseline is saved.
+- The tiny GRPO reward rises (mean of the last 10 steps above the first 10).
+If a check fails, fix it within the budget; if it still fails, stop with a "Needs human" section in PROGRESS.md.
+
+## Acceptance checks (local)
+- `make test` passes; `SETUP_DRY=1 bash scripts/runpod_setup.sh` and `SMOKE_DRY=1 bash scripts/runpod_smoke.sh <dir>` exit 0 on the Mac, and rerunning the smoke skips finished steps.
 - No secrets are printed anywhere.
 
-## Human gate (recorded in PROGRESS.md by the human)
-- Ministral loads and over 50% of outputs parse.
-- Baseline val numbers are saved.
-- Tiny GRPO reward goes up.
-
 ## Commit
-`feat: phase 06 - colab smoke notebook`
+`feat: phase 06 - runpod smoke test`

@@ -8,9 +8,10 @@ This is how you run the experiment. Claude Code builds and tests the code on you
 - [ ] Hugging Face account, `HF_TOKEN` exported in your shell; license accepted for the Ministral repo if it is gated.
 - [ ] Weights & Biases account (free), `WANDB_API_KEY` exported.
 
-## 1. Free Colab smoke test (Phase 06)
-Open `notebooks/colab_smoke.ipynb` in Colab, choose a T4 GPU, add `HF_TOKEN` to Colab secrets, run all cells.
-**Gate:** Ministral loads, over 50% of its outputs parse as tool calls, baseline numbers are saved, tiny GRPO reward goes up. If any fails, stop and debug with Claude Code. Cost: $0.
+## 1. GPU smoke test (Phase 06, run by Claude Code on RunPod)
+Claude Code runs this on a RunPod **A100 80GB** pod through the Runpod MCP, with Ministral in BF16 exactly as in the real runs (no 4-bit path, no bitsandbytes): `bash scripts/runpod_setup.sh`, then `bash scripts/runpod_smoke.sh` (results in `results/runpod_smoke/`, cost in `results/cost_log.csv`).
+**Gate:** Ministral loads in BF16, over 50% of 10 greedy outputs parse as valid answers, the 100-item baseline is saved, and the tiny GRPO reward rises (`results/runpod_smoke/gate.json`).
+Manual alternative: open `notebooks/colab_smoke.ipynb` in Colab on an L4 runtime, add `HF_TOKEN` (and optionally `WANDB_API_KEY`) to Colab secrets, set `REPO_URL`, and run all cells.
 
 ## 2. RunPod setup
 - Add $10 to $25 of credit (top up later as tiers pass). Set a spending alert.

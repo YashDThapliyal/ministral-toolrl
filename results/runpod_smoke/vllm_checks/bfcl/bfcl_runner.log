@@ -1,0 +1,161 @@
+Generating results for ['ministral-toolrl-FC']
+Running specific test cases. Ignoring `--test-category` argument.
+🦍 Model: ministral-toolrl-FC
+🔍 Running test: live_simple
+✅ Test completed: live_simple. 🎯 Accuracy: 85.00%
+🔍 Running test: live_relevance
+✅ Test completed: live_relevance. 🎯 Accuracy: 100.00%
+🔍 Running test: live_parallel_multiple
+✅ Test completed: live_parallel_multiple. 🎯 Accuracy: 65.00%
+🔍 Running test: live_parallel
+✅ Test completed: live_parallel. 🎯 Accuracy: 75.00%
+🔍 Running test: live_multiple
+✅ Test completed: live_multiple. 🎯 Accuracy: 60.00%
+🔍 Running test: live_irrelevance
+✅ Test completed: live_irrelevance. 🎯 Accuracy: 75.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 90.00%
+🔍 Running test: simple_javascript
+✅ Test completed: simple_javascript. 🎯 Accuracy: 45.00%
+🔍 Running test: simple_java
+✅ Test completed: simple_java. 🎯 Accuracy: 55.00%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 100.00%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 85.00%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 85.00%
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 85.00%
+📈 Aggregating data to generate leaderboard score table...
+🏁 Evaluation completed. See /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_overall.csv for overall evaluation results on BFCL V4.
+⚠️  Partial evaluation for a single category is enabled (--partial-run flag is set). Accuracy scores are computed only on the subset of entries present in the model result files, which may differ from a full evaluation and from the official leaderboard score.
+See /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_live.csv, /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_non_live.csv, /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_multi_turn.csv, /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_agentic.csv and /workspace/ministral-toolrl/results/runpod_smoke/vllm_checks/bfcl/bfcl/20261125-075955/score/data_format_sensitivity.csv for detailed evaluation results on each sub-section categories respectively.
+
+BFCL_SUMMARY {"bfcl_version": "2026.3.23", "categories": ["single_turn"], "limit": 20, "served_model": "base", "scores": {"live_irrelevance": {"accuracy": 0.75, "correct_count": 15, "total_count": 20}, "live_multiple": {"accuracy": 0.6, "correct_count": 12, "total_count": 20}, "live_parallel_multiple": {"accuracy": 0.65, "correct_count": 13, "total_count": 20}, "live_parallel": {"accuracy": 0.75, "correct_count": 12, "total_count": 16}, "live_relevance": {"accuracy": 1.0, "correct_count": 16, "total_count": 16}, "live_simple": {"accuracy": 0.85, "correct_count": 17, "total_count": 20}, "irrelevance": {"accuracy": 0.85, "correct_count": 17, "total_count": 20}, "multiple": {"accuracy": 0.85, "correct_count": 17, "total_count": 20}, "parallel_multiple": {"accuracy": 1.0, "correct_count": 20, "total_count": 20}, "parallel": {"accuracy": 0.85, "correct_count": 17, "total_count": 20}, "simple_java": {"accuracy": 0.55, "correct_count": 11, "total_count": 20}, "simple_javascript": {"accuracy": 0.45, "correct_count": 9, "total_count": 20}, "simple_python": {"accuracy": 0.9, "correct_count": 18, "total_count": 20}}, "bfcl_tables": {"non_live": {"Non-Live Overall Acc": "83.33%", "AST Summary": "83.33%", "Simple AST": "63.33%", "Python Simple AST": "90.00%", "Java Simple AST": "55.00%", "JavaScript Simple AST": "45.00%", "Multiple AST": "85.00%", "Parallel AST": "85.00%", "Parallel Multiple AST": "100.00%", "Irrelevance Detection": "85.00%"}, "live": {"Live Overall Acc": "71.05%", "AST Summary": "71.05%", "Python Simple AST": "85.00%", "Python Multiple AST": "60.00%", "Python Parallel AST": "75.00%", "Python Parallel Multiple AST": "65.00%", "Irrelevance Detection": "75.00%", "Relevance Detection": "100.00%"}}, "inference_errors": {"live_irrelevance": {"generated": 20, "inference_errors": 0}, "live_multiple": {"generated": 20, "inference_errors": 0}, "live_parallel_multiple": {"generated": 20, "inference_errors": 0}, "live_parallel": {"generated": 16, "inference_errors": 0}, "live_relevance": {"generated": 16, "inference_errors": 0}, "live_simple": {"generated": 20, "inference_errors": 0}, "irrelevance": {"generated": 20, "inference_errors": 0}, "multiple": {"generated": 20, "inference_errors": 0}, "parallel_multiple": {"generated": 20, "inference_errors": 0}, "parallel": {"generated": 20, "inference_errors": 0}, "simple_java": {"generated": 20, "inference_errors": 0}, "simple_javascript": {"generated": 20, "inference_errors": 0}, "simple_python": {"generated": 20, "inference_errors": 0}}}
+
+Generating results for ministral-toolrl-FC:   0%|          | 0/252 [00:00<?, ?it/s]
+Generating results for ministral-toolrl-FC:   0%|          | 1/252 [00:03<15:01,  3.59s/it]
+Generating results for ministral-toolrl-FC:   1%|          | 2/252 [00:03<07:39,  1.84s/it]
+Generating results for ministral-toolrl-FC:   2%|▏         | 5/252 [00:04<03:04,  1.34it/s]
+Generating results for ministral-toolrl-FC:   2%|▏         | 6/252 [00:04<02:42,  1.52it/s]
+Generating results for ministral-toolrl-FC:   4%|▎         | 9/252 [00:04<01:53,  2.15it/s]
+Generating results for ministral-toolrl-FC:   4%|▍         | 11/252 [00:05<01:34,  2.55it/s]
+Generating results for ministral-toolrl-FC:   5%|▌         | 13/252 [00:05<01:30,  2.63it/s]
+Generating results for ministral-toolrl-FC:   6%|▋         | 16/252 [00:06<01:22,  2.84it/s]
+Generating results for ministral-toolrl-FC:   7%|▋         | 18/252 [00:07<01:21,  2.87it/s]
+Generating results for ministral-toolrl-FC:   8%|▊         | 20/252 [00:08<01:21,  2.85it/s]
+Generating results for ministral-toolrl-FC:   8%|▊         | 21/252 [00:08<01:24,  2.72it/s]
+Generating results for ministral-toolrl-FC:   9%|▊         | 22/252 [00:09<01:23,  2.75it/s]
+Generating results for ministral-toolrl-FC:   9%|▉         | 23/252 [00:09<01:24,  2.70it/s]
+Generating results for ministral-toolrl-FC:  10%|▉         | 24/252 [00:09<01:25,  2.68it/s]
+Generating results for ministral-toolrl-FC:  10%|▉         | 25/252 [00:10<01:22,  2.75it/s]
+Generating results for ministral-toolrl-FC:  10%|█         | 26/252 [00:10<01:20,  2.80it/s]
+Generating results for ministral-toolrl-FC:  11%|█         | 28/252 [00:11<01:26,  2.58it/s]
+Generating results for ministral-toolrl-FC:  12%|█▏        | 29/252 [00:11<01:27,  2.54it/s]
+Generating results for ministral-toolrl-FC:  12%|█▏        | 30/252 [00:12<01:38,  2.25it/s]
+Generating results for ministral-toolrl-FC:  12%|█▏        | 31/252 [00:13<01:36,  2.29it/s]
+Generating results for ministral-toolrl-FC:  13%|█▎        | 32/252 [00:14<01:46,  2.06it/s]
+Generating results for ministral-toolrl-FC:  13%|█▎        | 34/252 [00:14<01:34,  2.31it/s]
+Generating results for ministral-toolrl-FC:  14%|█▍        | 35/252 [00:15<01:35,  2.27it/s]
+Generating results for ministral-toolrl-FC:  15%|█▌        | 38/252 [00:15<01:22,  2.61it/s]
+Generating results for ministral-toolrl-FC:  16%|█▌        | 40/252 [00:16<01:15,  2.80it/s]
+Generating results for ministral-toolrl-FC:  17%|█▋        | 42/252 [00:16<01:09,  3.04it/s]
+Generating results for ministral-toolrl-FC:  17%|█▋        | 44/252 [00:16<01:02,  3.33it/s]
+Generating results for ministral-toolrl-FC:  18%|█▊        | 45/252 [00:16<01:03,  3.27it/s]
+Generating results for ministral-toolrl-FC:  18%|█▊        | 46/252 [00:17<01:02,  3.29it/s]
+Generating results for ministral-toolrl-FC:  19%|█▉        | 49/252 [00:17<00:54,  3.70it/s]
+Generating results for ministral-toolrl-FC:  20%|██        | 51/252 [00:17<00:51,  3.91it/s]
+Generating results for ministral-toolrl-FC:  21%|██        | 52/252 [00:18<00:53,  3.72it/s]
+Generating results for ministral-toolrl-FC:  21%|██▏       | 54/252 [00:18<00:50,  3.95it/s]
+Generating results for ministral-toolrl-FC:  22%|██▏       | 55/252 [00:19<00:51,  3.84it/s]
+Generating results for ministral-toolrl-FC:  23%|██▎       | 57/252 [00:19<00:48,  4.06it/s]
+Generating results for ministral-toolrl-FC:  23%|██▎       | 59/252 [00:19<00:46,  4.18it/s]
+Generating results for ministral-toolrl-FC:  25%|██▍       | 62/252 [00:20<00:42,  4.44it/s]
+Generating results for ministral-toolrl-FC:  25%|██▌       | 64/252 [00:20<00:41,  4.50it/s]
+Generating results for ministral-toolrl-FC:  26%|██▌       | 66/252 [00:21<00:43,  4.31it/s]
+Generating results for ministral-toolrl-FC:  27%|██▋       | 68/252 [00:21<00:42,  4.32it/s]
+Generating results for ministral-toolrl-FC:  27%|██▋       | 69/252 [00:21<00:42,  4.34it/s]
+Generating results for ministral-toolrl-FC:  28%|██▊       | 71/252 [00:22<00:39,  4.64it/s]
+Generating results for ministral-toolrl-FC:  29%|██▉       | 73/252 [00:22<00:40,  4.41it/s]
+Generating results for ministral-toolrl-FC:  30%|██▉       | 75/252 [00:22<00:37,  4.69it/s]
+Generating results for ministral-toolrl-FC:  31%|███       | 78/252 [00:23<00:34,  5.01it/s]
+Generating results for ministral-toolrl-FC:  32%|███▏      | 80/252 [00:23<00:35,  4.79it/s]
+Generating results for ministral-toolrl-FC:  33%|███▎      | 83/252 [00:24<00:33,  4.98it/s]
+Generating results for ministral-toolrl-FC:  34%|███▎      | 85/252 [00:24<00:34,  4.79it/s]
+Generating results for ministral-toolrl-FC:  35%|███▍      | 88/252 [00:25<00:32,  5.07it/s]
+Generating results for ministral-toolrl-FC:  37%|███▋      | 92/252 [00:25<00:29,  5.46it/s]
+Generating results for ministral-toolrl-FC:  37%|███▋      | 94/252 [00:26<00:32,  4.83it/s]
+Generating results for ministral-toolrl-FC:  39%|███▉      | 98/252 [00:26<00:27,  5.50it/s]
+Generating results for ministral-toolrl-FC:  40%|███▉      | 100/252 [00:27<00:27,  5.49it/s]
+Generating results for ministral-toolrl-FC:  40%|████      | 102/252 [00:27<00:28,  5.25it/s]
+Generating results for ministral-toolrl-FC:  41%|████▏     | 104/252 [00:28<00:28,  5.28it/s]
+Generating results for ministral-toolrl-FC:  42%|████▏     | 107/252 [00:28<00:26,  5.50it/s]
+Generating results for ministral-toolrl-FC:  43%|████▎     | 109/252 [00:29<00:27,  5.17it/s]
+Generating results for ministral-toolrl-FC:  44%|████▍     | 111/252 [00:29<00:26,  5.30it/s]
+Generating results for ministral-toolrl-FC:  45%|████▍     | 113/252 [00:29<00:26,  5.32it/s]
+Generating results for ministral-toolrl-FC:  46%|████▌     | 115/252 [00:30<00:25,  5.43it/s]
+Generating results for ministral-toolrl-FC:  46%|████▋     | 117/252 [00:30<00:24,  5.43it/s]
+Generating results for ministral-toolrl-FC:  47%|████▋     | 119/252 [00:30<00:25,  5.31it/s]
+Generating results for ministral-toolrl-FC:  48%|████▊     | 122/252 [00:31<00:23,  5.43it/s]
+Generating results for ministral-toolrl-FC:  49%|████▉     | 124/252 [00:31<00:23,  5.44it/s]
+Generating results for ministral-toolrl-FC:  50%|█████     | 126/252 [00:32<00:23,  5.33it/s]
+Generating results for ministral-toolrl-FC:  51%|█████     | 129/252 [00:32<00:22,  5.45it/s]
+Generating results for ministral-toolrl-FC:  52%|█████▏    | 131/252 [00:33<00:23,  5.10it/s]
+Generating results for ministral-toolrl-FC:  54%|█████▎    | 135/252 [00:33<00:21,  5.42it/s]
+Generating results for ministral-toolrl-FC:  54%|█████▍    | 137/252 [00:34<00:22,  5.09it/s]
+Generating results for ministral-toolrl-FC:  55%|█████▌    | 139/252 [00:34<00:21,  5.20it/s]
+Generating results for ministral-toolrl-FC:  56%|█████▋    | 142/252 [00:35<00:20,  5.37it/s]
+Generating results for ministral-toolrl-FC:  57%|█████▋    | 144/252 [00:35<00:21,  4.94it/s]
+Generating results for ministral-toolrl-FC:  58%|█████▊    | 146/252 [00:36<00:20,  5.07it/s]
+Generating results for ministral-toolrl-FC:  60%|█████▉    | 150/252 [00:36<00:19,  5.30it/s]
+Generating results for ministral-toolrl-FC:  60%|██████    | 152/252 [00:37<00:19,  5.11it/s]
+Generating results for ministral-toolrl-FC:  61%|██████    | 154/252 [00:37<00:19,  5.14it/s]
+Generating results for ministral-toolrl-FC:  62%|██████▏   | 156/252 [00:37<00:18,  5.25it/s]
+Generating results for ministral-toolrl-FC:  63%|██████▎   | 158/252 [00:38<00:17,  5.37it/s]
+Generating results for ministral-toolrl-FC:  63%|██████▎   | 160/252 [00:38<00:17,  5.25it/s]
+Generating results for ministral-toolrl-FC:  64%|██████▍   | 162/252 [00:39<00:17,  5.14it/s]
+Generating results for ministral-toolrl-FC:  65%|██████▌   | 164/252 [00:39<00:17,  5.16it/s]
+Generating results for ministral-toolrl-FC:  66%|██████▌   | 166/252 [00:39<00:16,  5.16it/s]
+Generating results for ministral-toolrl-FC:  67%|██████▋   | 168/252 [00:40<00:15,  5.30it/s]
+Generating results for ministral-toolrl-FC:  67%|██████▋   | 170/252 [00:40<00:16,  5.07it/s]
+Generating results for ministral-toolrl-FC:  69%|██████▊   | 173/252 [00:41<00:14,  5.32it/s]
+Generating results for ministral-toolrl-FC:  70%|██████▉   | 176/252 [00:41<00:13,  5.57it/s]
+Generating results for ministral-toolrl-FC:  71%|███████   | 178/252 [00:42<00:14,  5.22it/s]
+Generating results for ministral-toolrl-FC:  71%|███████▏  | 180/252 [00:42<00:13,  5.33it/s]
+Generating results for ministral-toolrl-FC:  72%|███████▏  | 182/252 [00:42<00:13,  5.32it/s]
+Generating results for ministral-toolrl-FC:  73%|███████▎  | 184/252 [00:43<00:12,  5.44it/s]
+Generating results for ministral-toolrl-FC:  74%|███████▍  | 186/252 [00:43<00:12,  5.10it/s]
+Generating results for ministral-toolrl-FC:  75%|███████▍  | 188/252 [00:44<00:12,  5.22it/s]
+Generating results for ministral-toolrl-FC:  76%|███████▌  | 191/252 [00:44<00:11,  5.45it/s]
+Generating results for ministral-toolrl-FC:  77%|███████▋  | 193/252 [00:45<00:11,  5.21it/s]
+Generating results for ministral-toolrl-FC:  77%|███████▋  | 195/252 [00:45<00:10,  5.22it/s]
+Generating results for ministral-toolrl-FC:  79%|███████▉  | 199/252 [00:45<00:09,  5.47it/s]
+Generating results for ministral-toolrl-FC:  80%|███████▉  | 201/252 [00:46<00:09,  5.24it/s]
+Generating results for ministral-toolrl-FC:  81%|████████  | 203/252 [00:46<00:09,  5.36it/s]
+Generating results for ministral-toolrl-FC:  81%|████████▏ | 205/252 [00:47<00:08,  5.36it/s]
+Generating results for ministral-toolrl-FC:  82%|████████▏ | 207/252 [00:47<00:08,  5.35it/s]
+Generating results for ministral-toolrl-FC:  83%|████████▎ | 209/252 [00:47<00:07,  5.44it/s]
+Generating results for ministral-toolrl-FC:  84%|████████▎ | 211/252 [00:48<00:08,  4.96it/s]
+Generating results for ministral-toolrl-FC:  85%|████████▍ | 214/252 [00:49<00:07,  5.11it/s]
+Generating results for ministral-toolrl-FC:  86%|████████▌ | 216/252 [00:49<00:06,  5.23it/s]
+Generating results for ministral-toolrl-FC:  87%|████████▋ | 218/252 [00:49<00:06,  4.97it/s]
+Generating results for ministral-toolrl-FC:  87%|████████▋ | 220/252 [00:50<00:06,  4.97it/s]
+Generating results for ministral-toolrl-FC:  88%|████████▊ | 222/252 [00:50<00:06,  4.89it/s]
+Generating results for ministral-toolrl-FC:  89%|████████▉ | 224/252 [00:51<00:05,  4.90it/s]
+Generating results for ministral-toolrl-FC:  90%|████████▉ | 226/252 [00:51<00:05,  5.12it/s]
+Generating results for ministral-toolrl-FC:  90%|█████████ | 228/252 [00:51<00:04,  5.02it/s]
+Generating results for ministral-toolrl-FC:  91%|█████████▏| 230/252 [00:52<00:04,  5.16it/s]
+Generating results for ministral-toolrl-FC:  92%|█████████▏| 232/252 [00:52<00:03,  5.16it/s]
+Generating results for ministral-toolrl-FC:  93%|█████████▎| 234/252 [00:53<00:03,  5.06it/s]
+Generating results for ministral-toolrl-FC:  94%|█████████▎| 236/252 [00:53<00:03,  5.19it/s]
+Generating results for ministral-toolrl-FC:  95%|█████████▌| 240/252 [00:54<00:02,  5.01it/s]
+Generating results for ministral-toolrl-FC:  97%|█████████▋| 244/252 [00:54<00:01,  5.49it/s]
+Generating results for ministral-toolrl-FC:  98%|█████████▊| 246/252 [00:55<00:01,  5.37it/s]
+Generating results for ministral-toolrl-FC:  99%|█████████▉| 250/252 [00:55<00:00,  5.97it/s]
+Generating results for ministral-toolrl-FC: 100%|██████████| 252/252 [00:58<00:00,  3.83it/s]
+Generating results for ministral-toolrl-FC: 100%|██████████| 252/252 [00:58<00:00,  4.34it/s]
+
+Number of models evaluated:   0%|          | 0/1 [00:00<?, ?it/s]
+Number of models evaluated: 100%|██████████| 1/1 [00:01<00:00,  1.03s/it]
+Number of models evaluated: 100%|██████████| 1/1 [00:01<00:00,  1.03s/it]

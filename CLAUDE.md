@@ -15,9 +15,18 @@ Project: RL-train Ministral 3 3B for tool calling with GRPO. The full reference 
 This project is built autonomously. Do not stop to ask questions between phases.
 - After a phase passes (finish-phase skill, reviewer PASS, commit), immediately start the next phase.
 - When a decision is needed, pick the option most consistent with SPEC.md, log it in `docs/DECISIONS.md` with the reason, and keep going.
-- Stop only when: (a) the next phase is **human-run** (06, 07's real runs, or 08 before real results exist), (b) something needs money, an account, or a secret you do not have, or (c) the same blocker fails three different fix attempts. When you stop, write a clear `## Needs human` section at the top of PROGRESS.md saying exactly what is needed.
-- Phase 07: write and test all scripts locally, mark the phase passing, then stop. Never create cloud resources or spend money.
+- Stop only when: (a) the next phase is **human-run** (07's real runs beyond the approved budget, or 08 before real results exist; 06 is Claude-run on RunPod), (b) something needs money, an account, or a secret you do not have, or (c) the same blocker fails three different fix attempts. When you stop, write a clear `## Needs human` section at the top of PROGRESS.md saying exactly what is needed.
+- Phase 07: write and test all scripts locally, mark the phase passing, then stop.
 - Never push to a remote; the human pushes.
+
+## RunPod (cloud compute)
+
+- RunPod resources may be created and managed through the Runpod MCP (`RUNPOD_API_KEY` is a shell environment variable; never print it).
+- Always ask the human before creating or starting any pod or network volume. State the GPU type, the hourly price (from a live RunPod read) and the estimated cost of the job.
+- Never exceed `MAX_USD` (from `.env`) summed across all runs. Check `results/cost_log.csv` before every create or start.
+- Stop the pod as soon as a job finishes or fails. Never leave a pod running while idle.
+- Log every pod session in `results/cost_log.csv` (`start_utc,end_utc,phase,job,arm,seed,pod_id,gpu_type,usd_per_hour,gpu_hours,usd,notes`), including failed runs.
+- Pass `HF_TOKEN` and `WANDB_API_KEY` to pods as environment variables referencing RunPod secrets (`{{ RUNPOD_SECRET_<name> }}`), never as literal values.
 
 ## Rules
 

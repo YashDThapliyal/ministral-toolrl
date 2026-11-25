@@ -18,7 +18,7 @@ import time
 from typing import Any
 
 from src.common.config import REPO_ROOT, load_env
-from src.common.modeling import load_tokenizer, prompt_ids
+from src.common.modeling import load_tokenizer, prompt_ids, vllm_load_kwargs
 from src.data.convert import read_jsonl
 from src.reward.reward import completion_parser, make_reward_funcs
 from src.train.common import (
@@ -50,6 +50,30 @@ def decode_inputs(inputs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], l
     ]
     tools = [json.loads(x["tools"]) if isinstance(x["tools"], str) else x["tools"] for x in inputs]
     return decoded, tools
+
+
+def _trl_vllm_module() -> Any:
+    """TRL's module that constructs the colocated vLLM engine."""
+    import trl.generation.vllm_generation as module
+
+    return module
+
+
+def patch_trl_vllm(cfg: dict[str, Any]) -> None:
+    """Make TRL's colocated vLLM engine load the pinned HF-format checkpoint.
+
+    TRL builds `LLM(model=model.name_or_path, ...)` without a revision or load format, so vLLM
+    would read `main` and switch to Mistral's consolidated.safetensors. Idempotent.
+    """
+    module = _trl_vllm_module()
+    original = getattr(module.LLM, "_toolrl_original", module.LLM)
+    extra = vllm_load_kwargs(cfg)
+
+    def llm(*args: Any, **kwargs: Any) -> Any:
+        return original(*args, **{**kwargs, **extra})
+
+    llm._toolrl_original = original  # type: ignore[attr-defined]
+    module.LLM = llm
 
 
 def make_trainer_class() -> type:
@@ -107,7 +131,9 @@ def build_grpo_config(run: Run) -> Any:
         "bf16": bool(cfg.get("bf16")),
         "gradient_checkpointing": bool(cfg.get("gradient_checkpointing")),
         "remove_unused_columns": False,
-        "log_completions": True,
+        # TRL's completions table crashes W&B when prompt message lists differ in shape across
+        # rows (some carry tool_calls); diag/* metrics and eval predictions cover inspection.
+        "log_completions": False,
         "use_cpu": bool(cfg.get("use_cpu")),
     }
     if kwargs["use_vllm"]:
@@ -131,6 +157,8 @@ def train(run: Run, limit: int | None = None) -> dict[str, Any]:
     records = records[:limit] if limit else records
     model = load_train_model(run.cfg)
     targets = check_lora_targets(model, run.cfg)
+    if run.cfg["grpo"].get("use_vllm"):
+        patch_trl_vllm(run.cfg)
     reward_funcs = make_reward_funcs(
         run.cfg.get("reward", "fine_grained"), completion_parser(tok, run.cfg)
     )

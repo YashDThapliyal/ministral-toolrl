@@ -31,7 +31,6 @@ dev = [
 ]
 gpu = [
     "vllm",
-    "bitsandbytes",
 ]
 
 [tool.uv]

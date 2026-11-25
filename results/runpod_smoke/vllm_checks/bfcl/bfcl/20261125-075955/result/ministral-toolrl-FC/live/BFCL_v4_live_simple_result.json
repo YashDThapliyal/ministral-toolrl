@@ -1,0 +1,20 @@
+{"id": "live_simple_0-0-0", "result": [{"get_user_info": "{\"user_id\": 7890, \"special\": \"black\"}"}], "input_token_count": 166, "output_token_count": 22, "latency": 1.2889199256896973}
+{"id": "live_simple_1-1-0", "result": [{"github_star": "{\"repos\": \"ShishirPatil/gorilla,gorilla-llm/gorilla-cli\", \"aligned\": true}"}], "input_token_count": 238, "output_token_count": 35, "latency": 1.2868900299072266}
+{"id": "live_simple_2-2-0", "result": [{"uber_ride": "{\"loc\": \"2020 Addison Street, Berkeley, CA, USA\", \"type\": \"comfort\", \"time\": 600}"}], "input_token_count": 231, "output_token_count": 37, "latency": 1.2797117233276367}
+{"id": "live_simple_3-2-1", "result": [{"uber_ride": "{\"loc\": \"221B Baker Street, Berkeley, CA, USA\", \"type\": \"plus\", \"time\": 600}"}], "input_token_count": 233, "output_token_count": 37, "latency": 0.6510298252105713}
+{"id": "live_simple_4-3-0", "result": [{"get_current_weather": "{\"location\": \"Tel Aviv, Israel\"}"}], "input_token_count": 210, "output_token_count": 16, "latency": 0.9315145015716553}
+{"id": "live_simple_5-3-1", "result": [{"get_current_weather": "{\"location\": \"Divin\u00f3polis, MG\", \"unit\": \"fahrenheit\"}"}], "input_token_count": 191, "output_token_count": 25, "latency": 1.0286149978637695}
+{"id": "live_simple_6-3-2", "result": [{"get_current_weather": "{\"location\": \"San Francisco, CA\", \"unit\": \"fahrenheit\"}"}], "input_token_count": 212, "output_token_count": 23, "latency": 1.0254366397857666}
+{"id": "live_simple_7-3-3", "result": [{"get_current_weather": "{\"location\": \"Riga, Latvia\"}"}], "input_token_count": 202, "output_token_count": 16, "latency": 1.4767372608184814}
+{"id": "live_simple_8-3-4", "result": [{"get_current_weather": "{\"location\": \"London, UK\", \"unit\": \"fahrenheit\"}"}], "input_token_count": 204, "output_token_count": 22, "latency": 1.1147618293762207}
+{"id": "live_simple_9-3-5", "result": [{"get_current_weather": "{\"location\": \"Hyderabad, IN\"}"}], "input_token_count": 197, "output_token_count": 16, "latency": 1.1146316528320312}
+{"id": "live_simple_10-3-6", "result": [{"get_current_weather": "{\"location\": \"Mariposa, CA\", \"unit\": \"celsius\"}"}], "input_token_count": 227, "output_token_count": 24, "latency": 1.2919583320617676}
+{"id": "live_simple_11-3-7", "result": [{"get_current_weather": "{\"location\": \"Naples, FL\"}"}], "input_token_count": 209, "output_token_count": 16, "latency": 1.2870972156524658}
+{"id": "live_simple_12-3-8", "result": [{"get_current_weather": "{\"location\": \"New York, NY\", \"unit\": \"celsius\"}"}], "input_token_count": 222, "output_token_count": 23, "latency": 1.2862370014190674}
+{"id": "live_simple_13-3-9", "result": [{"get_current_weather": "{\"location\": \"\u4e0a\u6d77, China\", \"unit\": \"celsius\"}"}], "input_token_count": 219, "output_token_count": 22, "latency": 1.2853443622589111}
+{"id": "live_simple_14-3-10", "result": [{"get_current_weather": "{\"location\": \"Bangkok, Thailand\", \"unit\": \"fahrenheit\"}"}], "input_token_count": 218, "output_token_count": 23, "latency": 1.283644676208496}
+{"id": "live_simple_15-3-11", "result": [{"get_current_weather": "{\"location\": \"Chennai, Tamil Nadu\", \"unit\": \"fahrenheit\"}"}], "input_token_count": 206, "output_token_count": 24, "latency": 1.2843513488769531}
+{"id": "live_simple_16-3-12", "result": [{"get_current_weather": "{\"location\": \"Lang Son, Vietnam\"}"}], "input_token_count": 199, "output_token_count": 16, "latency": 1.2817127704620361}
+{"id": "live_simple_17-3-13", "result": [{"get_current_weather": "{\"location\": \"Boston, MA\"}"}], "input_token_count": 196, "output_token_count": 15, "latency": 1.2796719074249268}
+{"id": "live_simple_18-3-14", "result": [{"get_current_weather": "{\"location\": \"Moscow, Russia\"}"}], "input_token_count": 204, "output_token_count": 17, "latency": 1.4765682220458984}
+{"id": "live_simple_19-3-15", "result": [{"get_current_weather": "{\"location\": \"Quintana Roo, Mexico\", \"unit\": \"celsius\"}"}], "input_token_count": 231, "output_token_count": 26, "latency": 1.570012092590332}

@@ -34,7 +34,7 @@
       "id": "06",
       "file": "docs/phases/phase-06-colab-smoke.md",
       "human_run": true,
-      "passes": false
+      "passes": true
     },
     {
       "id": "07",

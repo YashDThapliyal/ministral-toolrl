@@ -1,0 +1,48 @@
+{
+  "run_name": "runpod_smoke/tiny_post",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter": "/workspace/ministral-toolrl/results/runpod_smoke/tiny_grpo/adapter",
+  "backend": "transformers",
+  "max_new_tokens": 128,
+  "decoding": "greedy",
+  "n_items": 40,
+  "metrics": {
+    "n": 40,
+    "format_rate": 0.875,
+    "exact_match_rate": 0.475,
+    "mean_reward": 2.187123015873016,
+    "mean_correctness": 1.312123015873016,
+    "parse_rate": 0.9,
+    "parse_errors": {
+      "truncated": 1,
+      "malformed_json": 3
+    },
+    "by_source": {
+      "hammer": {
+        "n": 7,
+        "format_rate": 1.0,
+        "exact_match_rate": 0.2857142857142857,
+        "mean_reward": 2.3373015873015874,
+        "mean_correctness": 1.3373015873015872,
+        "parse_rate": 1.0
+      },
+      "toolace": {
+        "n": 14,
+        "format_rate": 0.7857142857142857,
+        "exact_match_rate": 0.5714285714285714,
+        "mean_reward": 2.2142857142857144,
+        "mean_correctness": 1.4285714285714286,
+        "parse_rate": 0.8571428571428571
+      },
+      "xlam": {
+        "n": 19,
+        "format_rate": 0.8947368421052632,
+        "exact_match_rate": 0.47368421052631576,
+        "mean_reward": 2.111779448621554,
+        "mean_correctness": 1.2170426065162907,
+        "parse_rate": 0.8947368421052632
+      }
+    }
+  }
+}

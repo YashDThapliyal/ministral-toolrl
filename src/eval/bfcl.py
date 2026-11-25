@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from src.common.config import REPO_ROOT, load_config
-from src.common.modeling import lora_rank_for
+from src.common.modeling import VLLM_IGNORE_PATTERNS, lora_rank_for
 
 BFCL_PROJECT = REPO_ROOT / "envs" / "bfcl"
 RUNNER = REPO_ROOT / "src" / "eval" / "bfcl_runner.py"
@@ -59,6 +59,13 @@ def vllm_command(cfg: dict[str, Any], adapter: str | None, port: int) -> list[st
         "mistral",
         "--tokenizer-mode",
         "mistral",
+        # HF-format checkpoint, not Mistral's consolidated.safetensors (see VLLM_HF_FORMAT).
+        "--load-format",
+        "hf",
+        "--config-format",
+        "hf",
+        "--ignore-patterns",
+        *VLLM_IGNORE_PATTERNS,
         "--seed",
         "0",
     ]

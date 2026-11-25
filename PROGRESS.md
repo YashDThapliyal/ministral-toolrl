@@ -1,6 +1,6 @@
 # PROGRESS
 
-**Current phase:** 06 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 07 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
@@ -9,7 +9,7 @@
 - [x] 03 Reward function
 - [x] 04 Evaluation harness
 - [x] 05 Training scripts (local dry run)
-- [ ] 06 Colab smoke test (human-run)
+- [x] 06 GPU smoke test (RunPod, Claude-run)
 - [ ] 07 RunPod scripts and runbook (human-run)
 - [ ] 08 Results, report, release (after real runs)
 
@@ -27,7 +27,7 @@
 
 **Tokenizer:** `AutoTokenizer.from_pretrained(<repo>)` returns Transformers v5 `MistralCommonBackend`; raw mistral-common `MistralTokenizer.from_file("tekken.json")` gives `InstructTokenizerV13` (tokenizer v13). Tokenizer files are cached in `~/.cache/huggingface` at the pinned revision (about 34MB, no weights).
 
-**Version pins (from uv.lock):** transformers 5.22.2, mistral-common 1.13.1, trl 1.18.2, peft 0.22.0, torch 2.14.0. No manual pins were needed beyond `requires-python = ">=3.11,<3.13"`. GPU-only group: `uv sync --group gpu` (vllm, bitsandbytes); never on the Mac.
+**Version pins (from uv.lock):** transformers 5.22.2, mistral-common 1.13.1, trl 1.18.2, peft 0.22.0, torch 2.14.0. No manual pins were needed beyond `requires-python = ">=3.11,<3.13"`. GPU-only group: `uv sync --group gpu` (vllm; bitsandbytes was removed in Phase 06); never on the Mac.
 
 **Interfaces (`src/common/config.py`):**
 - `load_config(path) -> dict`: YAML loader; `inherit: parent.yaml` deep-merges the parent first (nested blocks like `grpo:` merge key by key).
@@ -149,7 +149,7 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - vLLM runs with `vllm_max_model_length: 2560`, so its KV cache fits at the 0.35 share.
 - If training runs out of memory: lower `per_device_train_batch_size` to 4 and raise `gradient_accumulation_steps` to 8 (still 32 completions per step).
 - If vLLM reports too little KV cache, raise `vllm_gpu_memory_utilization`. Do not lower it.
-- Phase 06 (L4, 24GB) checks the Ministral path end to end at small scale.
+- Phase 06 (RunPod A100 80GB) checks the Ministral path end to end at small scale.
 
 **Gotchas:**
 - TRL's own completion text drops `[TOOL_CALLS]`/`[ARGS]`. The reward parses `completion_ids`, via the parser from `completion_parser(tokenizer, cfg)`.
@@ -162,3 +162,28 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - On the Mac, use the CPU for the proxy (`use_cpu: true`). MPS thrashes unified memory.
 - `sft_grpo` checkpoints in `checkpoints/sft_grpo_seedN/` hold only the GRPO LoRA. To evaluate one, combine it first with `src.train.models.combine_adapters(cfg, sft_adapter, checkpoint_dir, out_dir)`.
 - There is no resume yet: nothing passes `resume_from_checkpoint`. Phase 07's `run_arm.sh` adds it.
+
+### Phase 06: GPU smoke test on RunPod
+**Built:** `scripts/runpod_env.sh` (sourced by the RunPod scripts: loads `/etc/rp_environment`, weights on `/workspace`, venvs and uv cache on the container disk), `scripts/runpod_setup.sh` (driver check for CUDA 13, uv, `uv sync --group gpu`, BFCL env, key check, pinned checkpoint download, data manifest check, benchmark files, import test; `SETUP_DRY=1` on the Mac), `scripts/runpod_smoke.sh` (reward check, `smoke_steps.py ministral` and `tiny`, `smoke_gate.py`, `timing.json`; `SMOKE_DRY=1` on the Mac; OUT must be under `results/`), `scripts/smoke_steps.py`, `scripts/smoke_gate.py`, `configs/smoke.yaml`, `configs/smoke_tiny.yaml`, `src/data/verify.py`. The Colab notebook and bundle (`notebooks/colab_smoke.ipynb`, `scripts/make_colab_bundle.py`, `requirements-colab.txt`) remain as a manual alternative.
+
+**Gate (RunPod A100 SXM 80GB, `results/runpod_smoke/gate.json`): PASS.**
+- Ministral loads as `Mistral3ForConditionalGeneration`, 3.849B parameters, BF16 on CUDA.
+- Parse rate 10/10 greedy val outputs (9 calls, 1 text answer).
+- Baseline, Transformers backend, 100 val items: format 0.95, exact match 0.67, mean reward 3.25.
+- Tiny GRPO (proxy, 30 steps): reward mean 1.04 over the first 10 steps and 1.95 over the last 10. The per-step reward is noisy (-1.93 to 4.0), and the proxy's 40-item held-out eval reward fell from 2.70 to 2.19 after training, so this shows the training loop moves the reward, not clean generalization.
+- Reward check: 3639/3639 gold answers at the maximum.
+
+**vLLM paths on the A100 (`results/runpod_smoke/vllm_checks/`):** GRPO with colocated vLLM, 3 steps on 8 prompts (`configs/grpo.yaml`): 11.2, 9.8 and 8.6 s per step, completions 34 to 73 tokens on average, none clipped; offline vLLM eval on 20 val items: format 0.90, exact 0.70; BFCL through `vllm serve` on 252 items (up to 20 per single-turn category): pooled accuracy 0.77, no inference errors, about 65 s of requests with 8 threads after about 6 minutes of start-up. Three fixes were needed (DECISIONS [06]): HF load and config formats, `ignore_patterns` for `consolidated.safetensors`, and images disabled in TRL's colocated engine (`patch_trl_vllm`).
+
+**Commands (on a pod, from the repo root):** `bash scripts/runpod_setup.sh` (about 10 minutes on a fresh pod, weights included), then `bash scripts/runpod_smoke.sh` (about 16 minutes). Local checks: `SETUP_DRY=1 bash scripts/runpod_setup.sh`, `SMOKE_DRY=1 bash scripts/runpod_smoke.sh results/dev_tiny_runpod_dry`.
+
+**Interfaces:** `src.common.modeling.vllm_load_kwargs(cfg)` gives every vLLM engine the pinned HF-format checkpoint (text only for Ministral); `src.eval.backends.vllm_engine_kwargs(cfg, adapter)`; `src.eval.bfcl.vllm_command` adds `--load-format hf --config-format hf --ignore-patterns ...`; `src.train.grpo.patch_trl_vllm(cfg)` wraps TRL's `LLM` constructor (applied automatically when `use_vllm` is set).
+
+**Cost:** pod `4wz4pj7gpmbf8g`, $2.19/hr, 1.874 h for Phase 06 (smoke plus vLLM debugging), $4.11 (`results/cost_log.csv`). The same pod continued straight into Tier 1.
+
+**Gotchas:**
+- Getting code onto a pod: there is no git remote and the MCP has no file transfer. Use SSH (`PUBLIC_KEY` pod variable, `22/tcp`, `ssh.direct` from `get-pod`) and `tar ... | ssh` with `COPYFILE_DISABLE=1` (macOS otherwise adds `._*` files). Include `data/raw/benchmarks/` or let setup download it.
+- `/workspace` on this pod type is a network mount: small-file reads (imports) and deletes are very slow, large sequential reads (weights) are fast.
+- vLLM start-up takes about 3 minutes per engine; each eval (local, API-Bank, BFCL) starts its own engine.
+- TRL warns that vLLM 0.34 is outside its tested range; it is verified to work here (DECISIONS [06]).
+- `eval_all.sh` stops at the first failing eval (`set -e`); for long runs, run the evals one by one or keep going after a failure.

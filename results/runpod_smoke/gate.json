@@ -1,0 +1,51 @@
+{
+  "pass": true,
+  "dry": false,
+  "checks": {
+    "ministral_loads": {
+      "pass": true,
+      "evidence": {
+        "model_class": "Mistral3ForConditionalGeneration",
+        "param_dtypes": [
+          "torch.bfloat16"
+        ],
+        "device": "cuda",
+        "gpu": "NVIDIA A100-SXM4-80GB"
+      }
+    },
+    "parse_rate_over_half": {
+      "pass": true,
+      "evidence": {
+        "parse_rate": 1.0,
+        "n": 10
+      }
+    },
+    "baseline_saved": {
+      "pass": true,
+      "evidence": {
+        "n": 100,
+        "format_rate": 0.95,
+        "exact_match_rate": 0.67,
+        "mean_reward": 3.25328320802005
+      }
+    },
+    "tiny_grpo_reward_rises": {
+      "pass": true,
+      "evidence": {
+        "steps": 30,
+        "first_window_mean": 1.0440282851457596,
+        "last_window_mean": 1.947886088490486,
+        "slope_per_step": 0.03755769461758012,
+        "eval_mean_reward_before": 2.7047916666666665,
+        "eval_mean_reward_after": 2.187123015873016
+      }
+    },
+    "reward_check": {
+      "pass": true,
+      "evidence": {
+        "gold_total": 3639,
+        "gold_not_max": 0
+      }
+    }
+  }
+}

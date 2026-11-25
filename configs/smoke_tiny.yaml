@@ -1,0 +1,16 @@
+# Phase 06 tiny GRPO check on the smoke-test GPU (proxy model, never reported).
+# 20 training prompts revisited over 30 steps (2 prompts x 8 generations per step), so the
+# reward curve measures learning on a fixed prompt set rather than prompt-to-prompt noise.
+inherit: dev_tiny.yaml
+arm: smoke_tiny
+use_cpu: false
+eval_batch_size: 16
+grpo:
+  num_generations: 8
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  max_completion_length: 128
+  learning_rate: 5.0e-5
+  epochs: 3
+  max_steps: 30
+  save_steps: 1000

@@ -290,6 +290,7 @@ def test_build_configs_for_dev_tiny(tmp_path: Path) -> None:
     g = grpo.build_grpo_config(run)
     assert (g.num_generations, g.max_completion_length, g.beta, g.use_vllm) == (4, 64, 0.0, False)
     assert g.use_cpu and not g.remove_unused_columns and g.loss_type == "dapo"
+    assert not g.log_completions  # W&B table of mixed-shape prompts crashes training
     s = sft.build_sft_config(run)
     assert s.completion_only_loss and s.max_length == 768 and s.max_steps == 5
 
@@ -577,3 +578,41 @@ def test_committed_files_use_repo_relative_paths(tmp_path: Path) -> None:
         common.repo_relative("/elsewhere/x") == "/elsewhere/x"
         and common.repo_relative(None) is None
     )
+
+
+def test_patch_trl_vllm_injects_hf_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    import types
+
+    from src.train import grpo
+
+    calls: list[dict] = []
+    fake = types.SimpleNamespace(LLM=lambda **kw: calls.append(kw) or "engine")
+    monkeypatch.setattr(grpo, "_trl_vllm_module", lambda: fake)
+    grpo.patch_trl_vllm({"model_id": "m/x", "model_revision": "abc"})
+    assert fake.LLM(model="m/x", seed=0) == "engine"
+    assert calls == [
+        {
+            "model": "m/x",
+            "seed": 0,
+            "load_format": "hf",
+            "config_format": "hf",
+            "ignore_patterns": ["original/**/*", "consolidated.safetensors"],
+            "revision": "abc",
+        }
+    ]
+    grpo.patch_trl_vllm({"model_id": "m/x", "model_revision": "abc"})  # idempotent
+    fake.LLM(model="m/x")
+    assert len(calls) == 2
+
+
+def test_patch_trl_vllm_disables_images_for_ministral(monkeypatch: pytest.MonkeyPatch) -> None:
+    import types
+
+    from src.train import grpo
+
+    calls: list[dict] = []
+    fake = types.SimpleNamespace(LLM=lambda **kw: calls.append(kw))
+    monkeypatch.setattr(grpo, "_trl_vllm_module", lambda: fake)
+    grpo.patch_trl_vllm({"model_id": "m/x", "model_class": "Mistral3ForConditionalGeneration"})
+    fake.LLM(model="m/x")
+    assert calls[0]["limit_mm_per_prompt"] == {"image": 0}

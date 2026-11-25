@@ -1,0 +1,47 @@
+{
+  "run_name": "runpod_smoke/vllm_checks/local",
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "model_revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+  "adapter": null,
+  "backend": "vllm",
+  "max_new_tokens": 512,
+  "decoding": "greedy",
+  "n_items": 20,
+  "metrics": {
+    "n": 20,
+    "format_rate": 0.9,
+    "exact_match_rate": 0.7,
+    "mean_reward": 2.899047619047619,
+    "mean_correctness": 1.999047619047619,
+    "parse_rate": 0.95,
+    "parse_errors": {
+      "truncated": 1
+    },
+    "by_source": {
+      "hammer": {
+        "n": 4,
+        "format_rate": 1.0,
+        "exact_match_rate": 0.75,
+        "mean_reward": 3.25,
+        "mean_correctness": 2.25,
+        "parse_rate": 1.0
+      },
+      "toolace": {
+        "n": 5,
+        "format_rate": 0.8,
+        "exact_match_rate": 0.6,
+        "mean_reward": 2.333333333333333,
+        "mean_correctness": 1.5333333333333332,
+        "parse_rate": 0.8
+      },
+      "xlam": {
+        "n": 11,
+        "format_rate": 0.9090909090909091,
+        "exact_match_rate": 0.7272727272727273,
+        "mean_reward": 3.028571428571429,
+        "mean_correctness": 2.1194805194805197,
+        "parse_rate": 1.0
+      }
+    }
+  }
+}
