@@ -1,0 +1,29 @@
+{
+  "train_records": 3276,
+  "match": "function name + normalized query",
+  "bfcl": {
+    "items": 3641,
+    "overlap": 0,
+    "query_only_overlap": 0,
+    "hits": [],
+    "near_duplicates_jaccard_0.8": [
+      [
+        "bfcl:simple_python_0",
+        "rlla-3507",
+        0.857
+      ],
+      [
+        "bfcl:simple_python_11",
+        "rlla-3507",
+        0.8
+      ]
+    ]
+  },
+  "apibank": {
+    "items": 597,
+    "overlap": 0,
+    "query_only_overlap": 0,
+    "hits": [],
+    "near_duplicates_jaccard_0.8": []
+  }
+}

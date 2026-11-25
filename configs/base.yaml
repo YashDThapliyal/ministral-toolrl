@@ -5,6 +5,8 @@ model_revision: ef287ce8b4b5f858eaf679e9d6402265beb8624f
 model_class: Mistral3ForConditionalGeneration
 fallback_model_id: unsloth/Ministral-3-3B-Instruct-2512
 torch_dtype: bfloat16
+# Context for evaluation servers: 3 BFCL single-turn prompts exceed 4096 tokens (max 6482).
+eval_max_model_len: 8192
 seed: 0
 lora:
   r: 32

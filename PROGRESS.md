@@ -1,13 +1,13 @@
 # PROGRESS
 
-**Current phase:** 04 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 05 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
 - [x] 01 Setup and model check
 - [x] 02 Data pipeline
 - [x] 03 Reward function
-- [ ] 04 Evaluation harness
+- [x] 04 Evaluation harness
 - [ ] 05 Training scripts (local dry run)
 - [ ] 06 Colab smoke test (human-run)
 - [ ] 07 RunPod scripts and runbook (human-run)
@@ -89,3 +89,33 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - Parse failures include text before a call (vLLM would accept it), whitespace inside `[TOOL_CALLS] name`, any other control token outside JSON, and arguments nested more than 32 levels. A reward function never raises: a sample whose scoring fails counts as a parse failure.
 - Truncation: on the token-id path (TRL training, `TokenSpec.require_eos=True` by default) a completion without `</s>` fails with `truncated`. On text from vLLM (evals) `</s>` is optional.
 - 2 xLAM gold calls omit a required `Callable` argument (upstream data). The reward does not check `required`, so the gold still scores the maximum.
+
+### Phase 04: evaluation harness
+**Built:** `src/common/modeling.py` (tokenizer/model loading, `prompt_ids`), `src/eval/backends.py` (Transformers and vLLM greedy backends on token-id prompts), `src/eval/scoring.py` (parse generations with the training reward's parser), `src/eval/local.py`, `src/eval/apibank.py`, `src/eval/bfcl.py` (driver: starts a server, runs BFCL, writes `bfcl.json`), `src/eval/bfcl_runner.py` (runs inside `envs/bfcl`), `scripts/fake_openai_server.py`, `scripts/eval_all.sh`, overlap CLI in `src/data/overlap.py`, `docs/results_schema.md`.
+
+**Commands:**
+- All evals: `bash scripts/eval_all.sh <model_id> [adapter_path] <run_name>`. Defaults are the GPU settings (`EVAL_CONFIG=configs/base.yaml`, `EVAL_BACKEND=vllm`, `BFCL_SERVER=vllm`). Set `EVAL_LIMIT=N` for a subset.
+- Base model on GPU: `bash scripts/eval_all.sh mistralai/Ministral-3-3B-Instruct-2512-BF16 base_seed0`.
+- With an adapter: `bash scripts/eval_all.sh mistralai/Ministral-3-3B-Instruct-2512-BF16 results/grpo_seed0/adapter grpo_seed0`.
+- Single evals: `uv run python -m src.eval.local|apibank|bfcl --run-name NAME [--adapter PATH] [--backend vllm|transformers] [--server vllm|fake|none] [--limit N]`.
+- Mac smoke test: `make eval-smoke` (tiny model, 20 items each, BFCL through the fake server; writes the gitignored `results/dev_tiny_evalcheck/`).
+- Overlap: `make overlap` (writes `results/overlap.json`; currently 0 for BFCL and API-Bank).
+- `make setup` now also syncs `envs/bfcl`.
+
+**Versions:** bfcl-eval 2026.3.23 (BFCL v4 data, single-turn: 13 categories, 3641 items) in `envs/bfcl`, plus `soundfile`. API-Bank comes from ToolRL commit `8cee13e` (399/67/131 items).
+
+**Differences from ToolRL's eval setup** (details in DECISIONS [04]):
+- BFCL v4 in function-calling mode through vLLM's Mistral parser, where ToolRL used v3 with a prompt-based handler. Absolute numbers are not comparable to ToolRL's tables, so compare arms against our own base row.
+- API-Bank uses ToolRL's data and soft-match rule, but our system prompt with native tools, and greedy decoding with 512 tokens.
+
+**Gotchas:**
+- GPU paths are untested on the Mac and are first exercised in Phase 06: the vLLM offline backend (`tokenizer_mode="mistral"`, `limit_mm_per_prompt={"image": 0}`, `LoRARequest`) and `vllm serve` with the Mistral parser and LoRA.
+  - Check that vLLM loads the HF-format weights; download with `ignore_patterns=["consolidated.safetensors"]`.
+  - Check that LoRA module names from PEFT match vLLM's.
+- BFCL reads `.env` from `BFCL_PROJECT_ROOT` with `override=True`. The driver sets the root to `results/<run>/bfcl/<timestamp>/`, so the repo `.env` is never read.
+- The runner always sets `OPENAI_API_KEY=EMPTY` (overriding any shell value) for the local server. It is not a secret.
+- BFCL fails the run on any inference error (`--max-error-rate 0`; set `BFCL_MAX_ERROR_RATE` for `eval_all.sh` to tolerate a few transient errors, raw results stay in `bfcl_dir`). Check `inference_errors` in `bfcl.json` and `bfcl_server.log` when a run fails.
+- The driver refuses a port that is already taken (default 8765, `--port` to change it) and checks the served model name.
+- `eval_max_model_len: 8192` in `configs/base.yaml` is needed for BFCL (the longest single-turn prompt is 6482 tokens).
+- The tiny proxy model answers in Qwen's `<tool_call>` format and scores the minimum everywhere. Phase 05 must translate that format (proxy only), or the GRPO dry-run reward cannot rise.
+- vLLM and transformers runs must not share the GPU at the same time. `eval_all.sh` runs them one after another, and each process exits before the next starts.

@@ -1,7 +1,8 @@
-.PHONY: setup test lint dry-run check-keys data reward-check
+.PHONY: eval-smoke overlap setup test lint dry-run check-keys data reward-check
 
 setup:
 	uv sync
+	uv sync --project envs/bfcl
 
 test:
 	uv run pytest
@@ -25,3 +26,10 @@ data:
 
 reward-check:
 	uv run python scripts/score_examples.py
+
+overlap:
+	uv run python -m src.data.overlap
+
+eval-smoke:
+	EVAL_CONFIG=configs/dev_tiny.yaml EVAL_BACKEND=transformers BFCL_SERVER=fake EVAL_LIMIT=20 \
+	MAX_NEW_TOKENS=48 bash scripts/eval_all.sh Qwen/Qwen2.5-0.5B-Instruct dev_tiny_evalcheck

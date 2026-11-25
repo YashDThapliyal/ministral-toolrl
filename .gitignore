@@ -12,3 +12,4 @@ data/processed/*.jsonl
 !data/processed/split_excluded.jsonl
 .coverage
 htmlcov/
+results/dev_tiny*/

@@ -25,6 +25,9 @@ FILES: tuple[str, ...] = (
     "dataset/rlla_4k_raw/rlla.py",
     "dataset/rlla_4k_raw/rlla_rl.json",
     "dataset/rlla_4k_raw/rlla_sft.json",
+    "benchmarks/API-Bank/level-1-api_processed.json",
+    "benchmarks/API-Bank/level-2-api_processed.json",
+    "benchmarks/API-Bank/level-3-api_processed.json",
 )
 DEFAULT_OUT = REPO_ROOT / "data" / "raw"
 TOOLACE_REPO = "Team-ACE/ToolACE"
