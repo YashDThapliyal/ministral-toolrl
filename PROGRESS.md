@@ -1,6 +1,6 @@
 # PROGRESS
 
-**Current phase:** 07 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 08 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
@@ -10,7 +10,7 @@
 - [x] 04 Evaluation harness
 - [x] 05 Training scripts (local dry run)
 - [x] 06 GPU smoke test (RunPod, Claude-run)
-- [ ] 07 RunPod scripts and runbook (human-run)
+- [x] 07 RunPod scripts and runbook
 - [ ] 08 Results, report, release (after real runs)
 
 ## Run log (human fills in)
@@ -187,3 +187,37 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - vLLM start-up takes about 3 minutes per engine; each eval (local, API-Bank, BFCL) starts its own engine.
 - TRL warns that vLLM 0.34 is outside its tested range; it is verified to work here (DECISIONS [06]).
 - `eval_all.sh` stops at the first failing eval (`set -e`); for long runs, run the evals one by one or keep going after a failure.
+
+### Phase 07: RunPod scripts, budget guard, runbook
+**Built:**
+- `scripts/run_arm.sh <arm> <seed>`: budget guard, train (resumable), local val, API-Bank, BFCL, private HF upload, cost row, stop-the-pod reminder. Arms are `base`, `sft`, `grpo`, `sft_grpo`, `grpo_binary`, and `dev` (tiny proxy, dry).
+- `scripts/cost_log.py`: `total`, `check --config`, `append`, `merge --from`, `overhead`.
+- `scripts/upload_hf.py <run> [--dry]`.
+- `scripts/check_resume.sh`: tiny-model resume check.
+- `--resume` on `src.train.sft` and `src.train.grpo`, using `latest_checkpoint` and `start_or_resume` in `src/train/common.py`.
+- `estimated_gpu_hours` in the arm configs.
+- RUNBOOK sections 2 and 3: exact commands, measured durations and costs.
+- Tests: `tests/test_run_arm.py`.
+
+**Commands:**
+- On a pod: `bash scripts/runpod_setup.sh`, then `nohup bash scripts/run_arm.sh grpo 1 > /workspace/grpo1.log 2>&1 &`. Rerun the same command to resume.
+- Mac checks: `bash scripts/run_arm.sh dev 0` (set `BFCL_PORT` if 8765 is taken) and `bash scripts/check_resume.sh`.
+- Budget: `uv run python scripts/cost_log.py total`.
+
+**Exit codes of `run_arm.sh`:** 0 all steps passed, 1 a step failed (later evals still ran), 2 bad arguments (or `sft_grpo` without the SFT adapter), 3 blocked by the budget guard before any work.
+
+**Gotchas:**
+- The pod's `results/cost_log.csv` is a copy of the repo's: merge its new rows back with `cost_log.py merge --from <copy>` after every session, and add the session's `pod_overhead` row (`cost_log.py overhead`) when the pod stops, or the next guard check undercounts.
+- `.env` is not on the pod: set `GPU_USD_PER_HOUR` and `MAX_USD` as pod environment variables (`run_arm.sh` refuses a paid run without them).
+- `run_arm.sh` deletes eval results whenever training runs, and skips training when `train_summary.json` and the adapter exist. To retrain from scratch, remove `results/<run>/train_summary.json` and `checkpoints/<run>/`.
+- Checkpoints are about 10GB per GRPO run (16 saves). The 60GB pod volume fits about four GRPO runs: delete finished runs' checkpoints between sessions.
+- On the Mac, another local service was holding port 8765. `BFCL_PORT` overrides the port.
+
+**Real runs so far** (Tier 1 to 3, seed 0, made with the equivalent commands before `run_arm.sh` existed; outputs in `results/{base,grpo,sft}_seed0/` (`sft_grpo_seed0` is still training on the pod), adapters also in private HF repos `<hf-user>/ministral-3b-toolrl-<run>`):
+
+| Arm | Local val exact | API-Bank overall | BFCL pooled (3641) |
+|---|---|---|---|
+| base | 66.9 | 62.0 | 76.2 |
+| grpo s0 | 76.6 | 58.3 | 76.5 |
+| sft s0 | 80.4 | 72.5 | 80.2 |
+| sft_grpo s0 | TBD | TBD | TBD |

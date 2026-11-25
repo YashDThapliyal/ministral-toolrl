@@ -97,7 +97,7 @@ def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(k, raising=False)
     s = config.settings()
     assert s.max_usd == 60.0
-    assert s.gpu_usd_per_hour == 1.39
+    assert s.gpu_usd_per_hour == 2.19
     assert s.logger == "both"
     assert s.wandb_project == "ministral-toolrl"
     assert s.hf_repo_prefix == ""

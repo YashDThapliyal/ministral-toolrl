@@ -1,5 +1,6 @@
 inherit: base.yaml
 arm: sft
+estimated_gpu_hours: 1.1  # 27 min train + 35 min evals measured
 sft:
   epochs: 2
   learning_rate: 1.0e-4

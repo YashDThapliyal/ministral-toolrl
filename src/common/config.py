@@ -96,7 +96,7 @@ def settings() -> Settings:
         raise ValueError(f"LOGGER must be one of {VALID_LOGGERS}, got {logger!r}")
     return Settings(
         max_usd=float(os.environ.get("MAX_USD", "60")),
-        gpu_usd_per_hour=float(os.environ.get("GPU_USD_PER_HOUR", "1.39")),
+        gpu_usd_per_hour=float(os.environ.get("GPU_USD_PER_HOUR", "2.19")),
         logger=logger,
         wandb_project=os.environ.get("WANDB_PROJECT", "ministral-toolrl"),
         hf_repo_prefix=os.environ.get("HF_REPO_PREFIX", ""),

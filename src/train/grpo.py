@@ -30,9 +30,9 @@ from src.train.common import (
     make_run,
     repo_relative,
     report_to,
-    reset_run_logs,
     save_adapter,
     seed_everything,
+    start_or_resume,
     wandb_run_name,
     write_config_snapshot,
 )
@@ -144,13 +144,13 @@ def build_grpo_config(run: Run) -> Any:
     return GRPOConfig(**kwargs)
 
 
-def train(run: Run, limit: int | None = None) -> dict[str, Any]:
+def train(run: Run, limit: int | None = None, resume: bool = False) -> dict[str, Any]:
     """Run GRPO and save the adapter; returns the train summary."""
     from datasets import Dataset
 
     seed_everything(run.cfg["seed"])
     configure_logging_env(run)
-    reset_run_logs(run)
+    ckpt = start_or_resume(run, resume)
     write_config_snapshot(run)
     tok = load_tokenizer(run.cfg)
     records = read_jsonl(REPO_ROOT / run.cfg["train_data"])
@@ -172,7 +172,7 @@ def train(run: Run, limit: int | None = None) -> dict[str, Any]:
         callbacks=[make_metrics_callback(run.out_dir / "metrics.jsonl")],
     )
     start = time.time()
-    result = trainer.train()
+    result = trainer.train(resume_from_checkpoint=str(ckpt) if ckpt else None)
     summary = {
         "arm": run.cfg["arm"],
         "seed": run.cfg["seed"],
@@ -211,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--limit", type=int, default=None, help="use only the first N prompts")
     parser.add_argument("--run-name", default=None)
+    parser.add_argument(
+        "--resume", action="store_true", help="continue from the latest checkpoint, if any"
+    )
     parser.add_argument("--init-adapter", default=None, help="override init_adapter (sft_grpo)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO)
@@ -221,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.init_adapter:
         overrides["init_adapter"] = args.init_adapter
     run = make_run(args.config, args.seed, overrides or None, args.run_name)
-    summary = train(run, args.limit)
+    summary = train(run, args.limit, args.resume)
     print(f"grpo done: {run.name} steps={summary['global_steps']} adapter={run.adapter_dir}")
     return 0
 

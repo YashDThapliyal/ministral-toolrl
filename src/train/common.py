@@ -140,6 +140,28 @@ def wandb_run_name(run: Run) -> str:
     return f"{run.cfg['arm']}-s{run.cfg['seed']}" if run.name == default else run.name
 
 
+def latest_checkpoint(ckpt_dir: Path) -> Path | None:
+    """Highest `checkpoint-N` that holds a trainer_state.json (complete), or None."""
+    if not ckpt_dir.is_dir():
+        return None
+    done = [
+        p
+        for p in ckpt_dir.glob("checkpoint-*")
+        if p.name.split("-")[-1].isdigit() and (p / "trainer_state.json").exists()
+    ]
+    return max(done, key=lambda p: int(p.name.split("-")[-1]), default=None)
+
+
+def start_or_resume(run: Run, resume: bool) -> Path | None:
+    """The checkpoint to resume from (logs kept), or None for a fresh start (logs reset)."""
+    ckpt = latest_checkpoint(run.ckpt_dir) if resume else None
+    if ckpt is None:
+        reset_run_logs(run)
+    else:
+        log.info("resuming %s from %s", run.name, ckpt)
+    return ckpt
+
+
 def reset_run_logs(run: Run) -> None:
     """Start a fresh run's logs: remove metrics.jsonl and old TensorBoard event files, so
     curves from an earlier attempt never mix with the new one. (Resuming must not call this.)"""

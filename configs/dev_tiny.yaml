@@ -1,6 +1,7 @@
 # Local Mac proxy for end-to-end dry runs. Results from this model are never reported.
 inherit: grpo.yaml
 arm: dev_tiny
+estimated_gpu_hours: 0  # Mac CPU proxy: no GPU cost
 model_id: Qwen/Qwen2.5-0.5B-Instruct
 model_revision: 7ae557604adf67be50417f59c2c2f167def9a775
 model_class: AutoModelForCausalLM

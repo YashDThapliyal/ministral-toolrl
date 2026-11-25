@@ -1,5 +1,6 @@
 inherit: base.yaml
 arm: grpo
+estimated_gpu_hours: 3.1  # 2.4 h train (819 steps) + 35 min evals measured
 reward: fine_grained
 grpo:
   num_generations: 8

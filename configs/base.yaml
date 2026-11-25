@@ -3,6 +3,9 @@ arm: base
 model_id: mistralai/Ministral-3-3B-Instruct-2512-BF16
 model_revision: ef287ce8b4b5f858eaf679e9d6402265beb8624f
 model_class: Mistral3ForConditionalGeneration
+# GPU hours for one run of this arm on an A100 80GB (train + all three evals), from the
+# Phase 06 / Tier 1-3 measurements; scripts/cost_log.py adds a 1.3x margin for the budget guard.
+estimated_gpu_hours: 0.6  # base: evals only (about 35 minutes measured)
 fallback_model_id: unsloth/Ministral-3-3B-Instruct-2512
 torch_dtype: bfloat16
 # Context for evaluation servers: 3 BFCL single-turn prompts exceed 4096 tokens (max 6482).
