@@ -1,0 +1,52 @@
+{
+  "phases": [
+    {
+      "id": "01",
+      "file": "docs/phases/phase-01-setup.md",
+      "human_run": false,
+      "passes": false
+    },
+    {
+      "id": "02",
+      "file": "docs/phases/phase-02-data.md",
+      "human_run": false,
+      "passes": false
+    },
+    {
+      "id": "03",
+      "file": "docs/phases/phase-03-reward.md",
+      "human_run": false,
+      "passes": false
+    },
+    {
+      "id": "04",
+      "file": "docs/phases/phase-04-eval.md",
+      "human_run": false,
+      "passes": false
+    },
+    {
+      "id": "05",
+      "file": "docs/phases/phase-05-train.md",
+      "human_run": false,
+      "passes": false
+    },
+    {
+      "id": "06",
+      "file": "docs/phases/phase-06-colab-smoke.md",
+      "human_run": true,
+      "passes": false
+    },
+    {
+      "id": "07",
+      "file": "docs/phases/phase-07-runpod.md",
+      "human_run": true,
+      "passes": false
+    },
+    {
+      "id": "08",
+      "file": "docs/phases/phase-08-report.md",
+      "human_run": false,
+      "passes": false
+    }
+  ]
+}
