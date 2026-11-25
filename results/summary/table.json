@@ -133,6 +133,140 @@
       ]
     }
   },
+  "grpo_filtered": {
+    "apibank_lv1": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 72.43,
+      "std": null,
+      "values": [
+        72.43
+      ]
+    },
+    "apibank_lv2": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 65.67,
+      "std": null,
+      "values": [
+        65.67
+      ]
+    },
+    "apibank_lv3": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 40.46,
+      "std": null,
+      "values": [
+        40.46
+      ]
+    },
+    "apibank_normalized": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 70.02,
+      "std": null,
+      "values": [
+        70.02
+      ]
+    },
+    "apibank_overall": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 64.66,
+      "std": null,
+      "values": [
+        64.66
+      ]
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 75.71,
+      "std": null,
+      "values": [
+        75.71
+      ]
+    },
+    "bfcl_live": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 75.72,
+      "std": null,
+      "values": [
+        75.72
+      ]
+    },
+    "bfcl_non_live_ast": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 86.81,
+      "std": null,
+      "values": [
+        86.81
+      ]
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 79.73,
+      "std": null,
+      "values": [
+        79.73
+      ]
+    },
+    "bfcl_relevance": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 93.75,
+      "std": null,
+      "values": [
+        93.75
+      ]
+    },
+    "local_exact_match": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 76.58,
+      "std": null,
+      "values": [
+        76.58
+      ]
+    },
+    "local_format": {
+      "seeds": [
+        0
+      ],
+      "n": 1,
+      "mean": 95.59,
+      "std": null,
+      "values": [
+        95.59
+      ]
+    }
+  },
   "grpo": {
     "apibank_lv1": {
       "seeds": [

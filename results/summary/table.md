@@ -12,6 +12,7 @@ training, so its single evaluation is deterministic (greedy decoding).
 | SFT | 80.44 (1 seed) | 72.53 (1 seed) | 73.37 (1 seed) | 80.20 (1 seed) |
 | GRPO (cold start) | 76.58 (1 seed) | 58.29 (1 seed) | 64.66 (1 seed) | 76.49 (1 seed) |
 | SFT then GRPO | 79.89 (1 seed) | 67.50 (1 seed) | 68.34 (1 seed) | 80.80 (1 seed) |
+| GRPO cold start, filtered prompts | 76.58 (1 seed) | 64.66 (1 seed) | 70.02 (1 seed) | 79.73 (1 seed) |
 
 ### BFCL v4 single-turn summaries (BFCL's Non-Live AST, Live, Relevance)
 
@@ -21,6 +22,7 @@ training, so its single evaluation is deterministic (greedy decoding).
 | SFT | 89.27 (1 seed) | 76.83 (1 seed) | 93.75 (1 seed) | 74.20 (1 seed) |
 | GRPO (cold start) | 87.48 (1 seed) | 67.65 (1 seed) | 100.00 (1 seed) | 74.20 (1 seed) |
 | SFT then GRPO | 87.46 (1 seed) | 75.72 (1 seed) | 75.00 (1 seed) | 78.91 (1 seed) |
+| GRPO cold start, filtered prompts | 86.81 (1 seed) | 75.72 (1 seed) | 93.75 (1 seed) | 75.71 (1 seed) |
 
 ### API-Bank (ToolRL data and strict scoring)
 
@@ -30,6 +32,7 @@ training, so its single evaluation is deterministic (greedy decoding).
 | SFT | 72.53 (1 seed) | 76.19 (1 seed) | 68.66 (1 seed) | 63.36 (1 seed) |
 | GRPO (cold start) | 58.29 (1 seed) | 67.42 (1 seed) | 61.19 (1 seed) | 29.01 (1 seed) |
 | SFT then GRPO | 67.50 (1 seed) | 71.68 (1 seed) | 64.18 (1 seed) | 56.49 (1 seed) |
+| GRPO cold start, filtered prompts | 64.66 (1 seed) | 72.43 (1 seed) | 65.67 (1 seed) | 40.46 (1 seed) |
 
 ## Published reference rows (ToolRL, 3B models)
 

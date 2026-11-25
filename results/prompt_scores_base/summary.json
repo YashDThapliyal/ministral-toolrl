@@ -1,0 +1,29 @@
+{
+  "n_prompts": 3276,
+  "k": 8,
+  "passes_histogram": {
+    "0": 760,
+    "1": 209,
+    "2": 139,
+    "3": 127,
+    "4": 159,
+    "5": 172,
+    "6": 258,
+    "7": 414,
+    "8": 1038
+  },
+  "all_pass": 1038,
+  "all_fail": 760,
+  "mixed": 1478,
+  "zero_reward_std": 1256,
+  "mean_pass_rate": 0.5767,
+  "config": "configs/grpo.yaml",
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "model_revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+  "adapter": null,
+  "backend": "vllm",
+  "temperature": 1.0,
+  "max_completion_length": 512,
+  "train_data": "data/processed/train.jsonl",
+  "wall_clock_s": 548.0
+}

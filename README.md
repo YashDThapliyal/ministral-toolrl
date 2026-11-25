@@ -2,7 +2,7 @@
 
 This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, to make better tool calls. It compares supervised fine-tuning (SFT) with reinforcement learning from a verifiable reward (GRPO, following ToolRL, Qian et al., 2025). All three methods are trained with LoRA on ToolRL's training data and evaluated on BFCL v4 (single-turn), API-Bank and a held-out validation split.
 
-**Status: seed-0 results (single-seed).** A pass-rate-filtered GRPO arm and seeds 1 and 2 are in progress. Cells marked `TBD` are not measured yet. Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
+**Status: seed-0 results (single-seed).** Seeds 1 and 2 are in progress. Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
 ## Results (single-seed, accuracy in %)
 
@@ -12,10 +12,10 @@ This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, 
 | SFT | **80.44** | **72.53** | 80.20 |
 | GRPO (cold start) | 76.58 | 58.29 | 76.49 |
 | SFT then GRPO | 79.89 | 67.50 | **80.80** |
-| GRPO, filtered prompts | TBD | TBD | TBD |
+| GRPO cold start, filtered prompts | 76.58 | 64.66 | 79.73 |
 
 - **SFT is the strongest single arm.**
-- **Cold-start GRPO** improves the in-distribution validation set but not the benchmarks.
+- **Cold-start GRPO** improves the in-distribution validation set but not the benchmarks. Trained only on prompts the base model sometimes solves (`grpo_filtered`), it beats base on both benchmarks and matches SFT on BFCL, but stays below SFT on API-Bank.
 - **GRPO after SFT** mostly makes the model abstain more often. That helps BFCL's irrelevance categories and hurts API-Bank.
 - **Most GRPO groups carried no learning signal:** 78% to 86% of groups had zero reward variance.
 

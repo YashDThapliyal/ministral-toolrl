@@ -156,7 +156,65 @@ Reading:
 - SFT alone does not change abstention on BFCL (+0.4, CI spans zero).
 - `grpo` (from base) improves the non-live AST categories about as much as SFT does (parallel +5.0 [0.5, 10.0], parallel_multiple +5.0 [0.5, 9.5]) but loses on live_multiple (-4.2) and on the 16 live_parallel items (31.25 vs 75.0). Overall it is flat against `base`.
 
+## 5. Filtered-prompt GRPO (`grpo_filtered`, seed 0, single-seed)
+
+This experiment followed from the diagnostics above. It reruns cold-start GRPO with one change: the training prompt set.
+
+### Scoring and filter
+
+**Scoring** (`results/prompt_scores_base/summary.json`): every training prompt got 8 samples from the base model with GRPO's sampling settings, scored with the training reward and parser. The pass is took 548 s on one A100 SXM.
+
+| Base-model passes out of 8 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Prompts | 760 | 209 | 139 | 127 | 159 | 172 | 258 | 414 | 1,038 |
+
+- Mean pass rate: 0.577.
+- 1,256 prompts (38%) had zero fine-grained reward spread over their 8 samples, so they could not produce a GRPO gradient at the start of training.
+- Of the 760 prompts that never passed, 542 still had varied partial-credit rewards. The pass-rate rule drops them anyway (DECISIONS [08]).
+
+**Filter** (`results/prompt_scores_base/filter.json`): it kept the 1,478 prompts with pass rate in [0.125, 0.875] (ToolACE 567, xLAM 593, Hammer 318). 135 of them (9.1%) are no-call items, against 12.4% in the full set.
+
+`grpo_filtered` trained one epoch on the filtered set: 369 steps instead of 819, in 3,631 s (`train_summary.json`). Every other setting matches `grpo`.
+
+### Training signal
+
+| | `grpo` (all prompts) | `grpo_filtered` |
+|---|---|---|
+| Mean fraction of groups with zero reward variance | 0.784 | 0.718 |
+| First 10% of steps | 0.595 | 0.345 |
+| Last 10% of steps | 0.836 | 0.813 |
+| Steps where all 4 groups had zero variance | 325 / 819 | 120 / 369 |
+| Entropy, first 10% to last 10% | 0.204 to 0.070 | 0.371 to 0.146 |
+| Exact match on training samples, first 10% to last 10% | 0.717 to 0.769 | 0.643 to 0.872 |
+
+The filter roughly halved the zero-variance share at the start. The policy then learned the kept prompts within about a third of the epoch, and the share climbed back above 0.7 by the third tenth of training. Calls per completion rose from 1.57 to between 1.68 and 1.86 in the middle of training, then fell to 1.48 in the last tenth. Correctness reward and exact match again move together (r = 0.78), so there is still no sign of partial-credit gaming.
+
+### Evaluation
+
+Single-seed results; gaps are paired bootstrap over items (95% CI, items won / lost):
+
+| Comparison | Local val | API-Bank strict | API-Bank normalized | BFCL pooled | BFCL live_multiple |
+|---|---|---|---|---|---|
+| grpo_filtered - base | +9.6 [5.5, 13.8] | +2.7 [0.5, 5.0] (32 / 16) | +1.8 [-0.5, 4.2] | +3.5 [2.4, 4.6] | +5.0 [2.9, 7.2] |
+| grpo_filtered - grpo | 0.0 [-2.8, 2.8] | +6.4 [3.9, 9.1] (51 / 13) | +5.4 [2.7, 8.0] | +3.2 [2.3, 4.2] | +9.2 [6.9, 11.6] |
+| grpo_filtered - sft | -3.9 [-6.9, -0.8] | -7.9 [-10.9, -4.9] (20 / 67) | -3.4 [-5.9, -0.8] | -0.5 [-1.4, 0.5] | -0.4 [-2.5, 1.6] |
+
+Accuracy: local val 76.58, API-Bank 64.66 strict and 70.02 normalized, BFCL pooled 79.73.
+
+- **Same local val, better transfer.** On the in-distribution validation set, `grpo_filtered` matches `grpo` exactly (76.58), with 13 items won and 13 lost. On both benchmarks it is clearly better than `grpo` and than base. On BFCL it is level with SFT (-0.5, CI spans zero). On API-Bank it is still 7.9 points below SFT. About half of that gap is value typing: 26 level-3 value-formatting failures remain, against 3 for SFT.
+- **The `grpo` failure modes on API-Bank are mostly gone:**
+  - Multi-call rate: 3.7% (`grpo` 16.8%).
+  - Year-substitution errors: 2 (`grpo` 22).
+  - `no_call` errors: 22 (`grpo` 26). Level-3 accuracy is 11.5 points above `grpo` [5.3, 18.3].
+- **BFCL by category:**
+  - Gains over `grpo`: live_multiple 75.21 vs 66.00, live_parallel 81.25 vs 31.25 (n = 16), live_simple 77.13 vs 75.58, irrelevance 80.83 vs 77.50.
+  - Abstention (pooled over the three abstention categories): 75.96, between base (74.04) and `sft_grpo` (78.86). It calls on 15 of the 16 live_relevance items, the same as base and SFT.
+
+A hypothesis consistent with these numbers: with all 3,276 prompts, about four in five groups carried no gradient. The remaining updates came from whichever prompts happened to vary, a smaller and less controlled subset. That subset may have produced the behaviors that hurt transfer (extra calls, guessed years, refusals at API-Bank level 3). The logs do not record which prompts the signal came from, so this is untested. With one seed per arm, the multi-seed runs have to confirm even the direction of the effect.
+
 ## Recommendation: modified GRPO before more seeds
+
+*Status: option B was run as `grpo_filtered` (section 5). The seeds in options B and C are queued in the same pod session (`scripts/queue_filtered.sh`). The measured run cost was $1.83 for `grpo_filtered` seed 0 (1.315 GPU hours at $1.39/hr) and $0.22 for scoring.*
 
 Running more seeds of the current GRPO config would measure, with more precision, a config in which 78% to 86% of groups gave no gradient. The diagnostics point at a specific fault in the training signal, so fix that first. Then spend seeds on the configs that will appear in the report.
 

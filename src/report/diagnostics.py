@@ -23,14 +23,19 @@ import numpy as np
 
 from src.reward.normalize import values_equal
 
-ARMS = ("base", "sft", "grpo", "sft_grpo")
-GRPO_ARMS = ("grpo", "sft_grpo")
+ALL_ARMS = ("base", "sft", "grpo", "sft_grpo", "grpo_filtered")
+ALL_GRPO_ARMS = ("grpo", "sft_grpo", "grpo_filtered")
+REQUIRED_ARMS = ("base", "sft", "grpo", "sft_grpo")
+COLORS = {"grpo": "#1f77b4", "sft_grpo": "#d62728", "grpo_filtered": "#9467bd"}
 PAIRS = (
     ("sft", "base"),
     ("grpo", "base"),
     ("sft_grpo", "base"),
     ("sft_grpo", "sft"),
     ("grpo", "sft"),
+    ("grpo_filtered", "base"),
+    ("grpo_filtered", "grpo"),
+    ("grpo_filtered", "sft"),
 )
 ABSTENTION = ("irrelevance", "live_irrelevance", "live_relevance")
 N_WINDOWS = 10
@@ -39,6 +44,11 @@ N_WINDOWS = 10
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     """All JSON lines of a file."""
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def pairs_in(arms: Any) -> list[tuple[str, str]]:
+    """The comparison pairs whose two arms are both present."""
+    return [(a, b) for a, b in PAIRS if a in arms and b in arms]
 
 
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n_boot: int, seed: int = 0) -> dict:
@@ -232,7 +242,9 @@ def apibank_diagnostics(preds: dict[str, list[dict[str, Any]]], n_boot: int) -> 
         }
     for key in ("correct", "normalized_correct"):
         arr = {a: np.array([r[key] for r in rows], dtype=int) for a, rows in preds.items()}
-        out["gaps"][key] = {f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in PAIRS}
+        out["gaps"][key] = {
+            f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in pairs_in(preds)
+        }
     levels = sorted({r["level"] for r in preds["base"]})
     for lv in levels:
         mask = np.array([r["level"] == lv for r in preds["base"]])
@@ -240,7 +252,7 @@ def apibank_diagnostics(preds: dict[str, list[dict[str, Any]]], n_boot: int) -> 
             a: np.array([r["correct"] for r in rows], dtype=int)[mask] for a, rows in preds.items()
         }
         out["gaps_by_level"][f"lv{lv}"] = {
-            f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in PAIRS
+            f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in pairs_in(preds)
         }
     return out
 
@@ -284,7 +296,9 @@ def bfcl_diagnostics(items: dict[str, dict[str, dict[str, int]]], n_boot: int) -
     for name, members in groups.items():
         keys = [(c, i) for c in members for i in sorted(items["base"][c])]
         arr = {a: np.array([items[a][c][i] for c, i in keys]) for a in items}
-        out["gaps"][name] = {f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in PAIRS}
+        out["gaps"][name] = {
+            f"{a}-{b}": paired_bootstrap(arr[a], arr[b], n_boot) for a, b in pairs_in(items)
+        }
         out["gaps"][name]["acc"] = {a: round(100 * float(arr[a].mean()), 2) for a in items}
     return out
 
@@ -328,7 +342,8 @@ def plot_training(metrics: dict[str, list[dict[str, Any]]], out_dir: Path) -> li
     ]
     fig, axes = plt.subplots(2, 3, figsize=(13, 6.5))
     for ax, (key, title) in zip(axes.flat, panels, strict=True):
-        for arm, color in (("grpo", "#1f77b4"), ("sft_grpo", "#d62728")):
+        for arm in metrics:
+            color = COLORS[arm]
             steps, vals = series(metrics[arm], key)
             s = smooth(vals)
             ax.plot(steps[len(steps) - len(s) :], s, color=color, label=arm)
@@ -349,28 +364,34 @@ def plot_training(metrics: dict[str, list[dict[str, Any]]], out_dir: Path) -> li
 
 def run(results: Path, n_boot: int) -> dict[str, Any]:
     """Compute every diagnostic and write JSON and plots under results/analysis/."""
-    dirs = {a: results / f"{a}_seed0" for a in ARMS}
-    metrics = {a: read_jsonl(dirs[a] / "metrics.jsonl") for a in GRPO_ARMS}
-    local = {a: read_jsonl(dirs[a] / "local_val_predictions.jsonl") for a in ARMS}
-    api = {a: read_jsonl(dirs[a] / "apibank_predictions.jsonl") for a in ARMS}
-    bfcl = {a: bfcl_items(dirs[a]) for a in ARMS}
+    arms = [a for a in ALL_ARMS if (results / f"{a}_seed0" / "bfcl.json").exists()]
+    missing = [a for a in REQUIRED_ARMS if a not in arms]
+    if missing:
+        raise FileNotFoundError(f"seed-0 results missing for {missing}")
+    pairs = pairs_in(arms)
+    grpo_arms = [a for a in ALL_GRPO_ARMS if a in arms]
+    dirs = {a: results / f"{a}_seed0" for a in arms}
+    metrics = {a: read_jsonl(dirs[a] / "metrics.jsonl") for a in grpo_arms}
+    local = {a: read_jsonl(dirs[a] / "local_val_predictions.jsonl") for a in arms}
+    api = {a: read_jsonl(dirs[a] / "apibank_predictions.jsonl") for a in arms}
+    bfcl = {a: bfcl_items(dirs[a]) for a in arms}
     local_ids = [r["id"] for r in local["base"]]
-    local_arr = {a: np.array([r["binary"] for r in local[a]], dtype=int) for a in ARMS}
-    for a in ARMS:
+    local_arr = {a: np.array([r["binary"] for r in local[a]], dtype=int) for a in arms}
+    for a in arms:
         if [r["id"] for r in local[a]] != local_ids:
             raise ValueError(f"local val item order differs for {a}")
     report = {
         "n_boot": n_boot,
-        "training": {a: training_diagnostics(metrics[a]) for a in GRPO_ARMS},
+        "training": {a: training_diagnostics(metrics[a]) for a in grpo_arms},
         "local_val": {
-            "profile": {a: local_val_profile(local[a]) for a in ARMS},
+            "profile": {a: local_val_profile(local[a]) for a in arms},
             "gaps_exact_match": {
-                f"{a}-{b}": paired_bootstrap(local_arr[a], local_arr[b], n_boot) for a, b in PAIRS
+                f"{a}-{b}": paired_bootstrap(local_arr[a], local_arr[b], n_boot) for a, b in pairs
             },
         },
         "apibank": apibank_diagnostics(api, n_boot),
         "bfcl": bfcl_diagnostics(bfcl, n_boot),
-        "bfcl_abstention_behavior": {a: bfcl_abstention_behavior(dirs[a]) for a in ARMS},
+        "bfcl_abstention_behavior": {a: bfcl_abstention_behavior(dirs[a]) for a in arms},
     }
     out_dir = results / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
