@@ -1,0 +1,13 @@
+# Local Mac proxy for end-to-end dry runs. Results from this model are never reported.
+inherit: grpo.yaml
+arm: dev_tiny
+model_id: Qwen/Qwen2.5-0.5B-Instruct
+model_revision: main
+model_class: AutoModelForCausalLM
+fallback_model_id: null
+torch_dtype: float32
+grpo:
+  num_generations: 2
+  max_completion_length: 64
+  max_prompt_length: 1024
+  use_vllm: false

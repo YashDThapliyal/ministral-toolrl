@@ -4,7 +4,7 @@
       "id": "01",
       "file": "docs/phases/phase-01-setup.md",
       "human_run": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "02",

@@ -1,0 +1,46 @@
+[project]
+name = "ministral-toolrl"
+version = "0.1.0"
+description = "GRPO training of Ministral 3 3B for tool calling"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "transformers>=5",
+    "mistral-common",
+    "trl",
+    "peft",
+    "datasets",
+    "accelerate",
+    "tensorboard",
+    "matplotlib",
+    "wandb",
+    "python-dotenv",
+    "pyyaml",
+    "huggingface_hub",
+    "torch",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "hypothesis",
+    "ruff",
+]
+gpu = [
+    "vllm",
+    "bitsandbytes",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks", "scripts/mark_phase.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]

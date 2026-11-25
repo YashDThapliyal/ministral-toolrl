@@ -1,0 +1,15 @@
+# Shared settings for every arm. Other configs inherit from this file.
+arm: base
+model_id: mistralai/Ministral-3-3B-Instruct-2512-BF16
+model_revision: ef287ce8b4b5f858eaf679e9d6402265beb8624f
+model_class: Mistral3ForConditionalGeneration
+fallback_model_id: unsloth/Ministral-3-3B-Instruct-2512
+torch_dtype: bfloat16
+seed: 0
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  # Only the language model is trained; the vision tower and projector are excluded.
+  exclude_modules_regex: ".*(vision_tower|multi_modal_projector).*"

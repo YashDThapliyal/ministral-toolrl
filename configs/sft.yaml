@@ -1,0 +1,6 @@
+inherit: base.yaml
+arm: sft
+sft:
+  epochs: 2
+  learning_rate: 1.0e-4
+  assistant_only_loss: true

@@ -1,0 +1,4 @@
+inherit: grpo.yaml
+arm: sft_grpo
+# Path to the sft adapter for the same seed; it is merged before a new LoRA is added.
+init_adapter: results/sft_seed{seed}/adapter
