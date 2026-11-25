@@ -1,0 +1,30 @@
+{
+  "seed": 0,
+  "val_fraction": 0.1,
+  "counts": {
+    "train": {
+      "hammer": 604,
+      "toolace": 1488,
+      "xlam": 1184
+    },
+    "val": {
+      "hammer": 66,
+      "toolace": 165,
+      "xlam": 132
+    }
+  },
+  "totals": {
+    "train": 3276,
+    "val": 363
+  },
+  "excluded": {
+    "duplicate_prompt": 9,
+    "prompt_too_long": 7
+  },
+  "sha256": {
+    "train.jsonl": "6300e00f9a4f7bdab7b64afd5241d7aa07a6324f6f3972c600afb9a595f515a6",
+    "val.jsonl": "25906348af66075e38558de887f77b42774ca5a7c3c25c8c0f6c980cc8b390ae",
+    "sft_train.jsonl": "0c2ed1d0e481aa907f650d509deb03f55f0ece805ffad5eb2eab214387bce3d1",
+    "sft_val.jsonl": "3fb029572ca602f72eb8cf85204d1024885294de78d23b5680c5e61fa70a13c2"
+  }
+}

@@ -1,11 +1,11 @@
 # PROGRESS
 
-**Current phase:** 02 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 03 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
 - [x] 01 Setup and model check
-- [ ] 02 Data pipeline
+- [x] 02 Data pipeline
 - [ ] 03 Reward function
 - [ ] 04 Evaluation harness
 - [ ] 05 Training scripts (local dry run)
@@ -44,3 +44,28 @@
 - The BF16 repo also ships `consolidated.safetensors` (7.7GB, Mistral native format). Any weight download (Colab, RunPod) must pass `ignore_patterns=["consolidated.safetensors"]` or it pulls 15.4GB.
 - `scripts/mark_phase.py` is excluded from ruff on purpose (starter-kit file left unchanged).
 - Config deep merge replaces lists whole (for example `lora.target_modules`); only dicts merge key by key.
+
+### Phase 02: data pipeline
+**Built:** `src/data/download.py` (ToolRL rlla_4k at commit `8cee13e`, ToolACE `data.json` for source labels), `src/data/schema.py` (ToolRL tool text to JSON-schema functions, validation), `src/data/convert.py` (records), `src/data/split.py` (dedupe, length filter, grouped stratified split, SFT view, manifest), `src/data/overlap.py` (matching logic; Phase 04 adds BFCL/API-Bank loaders), `scripts/render_examples.py`, `scripts/check_render.py`.
+
+**Counts (seed 0):**
+
+| Split | toolace | xlam | hammer | total |
+|---|---|---|---|---|
+| train | 1488 | 1184 | 604 | 3276 |
+| val | 165 | 132 | 66 | 363 |
+
+Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in tools, 17 corrupt history arguments, 9 history tool not in tools) and 16 at split (9 duplicate prompts, 7 prompts over 2048 tokens). Lists: `data/processed/excluded.jsonl`, `data/processed/split_excluded.jsonl`.
+
+**Record format** (`data/processed/{train,val}.jsonl`): `{id, source, messages, tools, gold_calls, gold_response, name_map}`. `messages` starts with the fixed system prompt and ends with a user or tool message; assistant history turns use OpenAI-style `tool_calls` with 9-char ids; tool messages carry `tool_call_id` and `name`. `gold_calls` is `[{name, arguments}]` with arguments as parsed JSON (values kept as in the raw data, including numeric strings); `gold_response` is the text answer when `gold_calls` is empty. SFT view (`sft_{train,val}.jsonl`): `{id, source, prompt, completion, tools}`, completion is the single gold assistant message.
+
+**Rendered format** (exact strings in `docs/format_examples.md`): prompt ends `...[/INST]` (or `[/TOOL_RESULTS]`); the completion is `[TOOL_CALLS]name[ARGS]{json}` once per call, then `</s>`; a text answer is plain text then `</s>`. Token ids: `[TOOL_CALLS]`=9, `[ARGS]`=32, `</s>`=2.
+
+**Commands:** `make data` (download, convert, split, render examples, render check; about 1 minute, needs network and the cached tokenizer). `uv run python scripts/check_render.py` alone re-checks rendering.
+
+**Gotchas for later phases:**
+- Decode completions with `skip_special_tokens=False`, or `[TOOL_CALLS]`/`[ARGS]` vanish. TRL passes `completion_ids` to reward functions, so the reward adapter can decode them itself.
+- Rendering a conversation that ends in an assistant turn (SFT) needs `AutoTokenizer.from_pretrained(..., mode="finetuning")`; serving mode rejects it.
+- When loading into a `datasets.Dataset`, store `gold_calls` (and other dicts with varying keys) as JSON strings: Arrow merges dicts with different keys into one struct and fills missing keys with null.
+- Tool names were sanitized for Mistral; use `name_map` to recover originals (BFCL in Phase 04 needs the same sanitize-and-map-back step for dotted names).
+- The data has no `required` information for ToolACE tools; two xLAM gold calls omit a required `Callable` argument (upstream data).

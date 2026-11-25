@@ -1,4 +1,4 @@
-.PHONY: setup test lint dry-run check-keys
+.PHONY: setup test lint dry-run check-keys data
 
 setup:
 	uv sync
@@ -15,3 +15,10 @@ dry-run:
 
 check-keys:
 	uv run python -m src.common.config --check-keys
+
+data:
+	uv run python -m src.data.download
+	uv run python -m src.data.convert
+	uv run python -m src.data.split
+	uv run python scripts/render_examples.py
+	uv run python scripts/check_render.py

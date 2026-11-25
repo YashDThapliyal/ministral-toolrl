@@ -7,3 +7,8 @@ __pycache__/
 .venv/
 *.pyc
 .DS_Store
+data/processed/*.jsonl
+!data/processed/excluded.jsonl
+!data/processed/split_excluded.jsonl
+.coverage
+htmlcov/

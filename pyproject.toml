@@ -17,6 +17,7 @@ dependencies = [
     "pyyaml",
     "huggingface_hub",
     "torch",
+    "jsonschema>=4.26.0",
 ]
 
 [dependency-groups]
@@ -24,6 +25,7 @@ dev = [
     "pytest",
     "hypothesis",
     "ruff",
+    "pytest-cov>=7.1.0",
 ]
 gpu = [
     "vllm",

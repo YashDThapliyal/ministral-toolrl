@@ -10,7 +10,7 @@
       "id": "02",
       "file": "docs/phases/phase-02-data.md",
       "human_run": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "03",
