@@ -16,7 +16,7 @@
       "id": "03",
       "file": "docs/phases/phase-03-reward.md",
       "human_run": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "04",

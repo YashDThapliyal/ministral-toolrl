@@ -1,4 +1,4 @@
-.PHONY: setup test lint dry-run check-keys data
+.PHONY: setup test lint dry-run check-keys data reward-check
 
 setup:
 	uv sync
@@ -22,3 +22,6 @@ data:
 	uv run python -m src.data.split
 	uv run python scripts/render_examples.py
 	uv run python scripts/check_render.py
+
+reward-check:
+	uv run python scripts/score_examples.py

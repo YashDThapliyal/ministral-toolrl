@@ -1,12 +1,12 @@
 # PROGRESS
 
-**Current phase:** 03 (source of truth: `uv run python scripts/mark_phase.py --status`)
+**Current phase:** 04 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist
 (Keep in sync with `phases.json`.)
 - [x] 01 Setup and model check
 - [x] 02 Data pipeline
-- [ ] 03 Reward function
+- [x] 03 Reward function
 - [ ] 04 Evaluation harness
 - [ ] 05 Training scripts (local dry run)
 - [ ] 06 Colab smoke test (human-run)
@@ -69,3 +69,23 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 - When loading into a `datasets.Dataset`, store `gold_calls` (and other dicts with varying keys) as JSON strings: Arrow merges dicts with different keys into one struct and fills missing keys with null.
 - Tool names were sanitized for Mistral; use `name_map` to recover originals (BFCL in Phase 04 needs the same sanitize-and-map-back step for dotted names).
 - The data has no `required` information for ToolACE tools; two xLAM gold calls omit a required `Callable` argument (upstream data).
+
+### Phase 03: reward function
+**Built:** `src/reward/parse.py` (completion to calls or text, vLLM Mistral rules, stricter about leading text), `src/reward/normalize.py` (value normalization), `src/reward/reward.py` (components, breakdown, TRL adapters), `scripts/score_examples.py` (`make reward-check`), tests in `tests/test_reward.py` and `tests/test_reward_real.py` (100% coverage of `src/reward/`).
+
+**Reward range:** `R_format` in {0, 1}; `R_correct` in [-3, 3]; total `R = R_format + R_correct` in [-3, 4] (gold = 4.0); `R_binary` in {0, 1}. Parse failure, or the wrong answer kind (text when calls expected or calls when text expected), gives `R_format = 0` and `R_correct = -3`, so total -3.
+
+**Interfaces:**
+- `reward(completion_text, gold_calls) -> (total, breakdown)` and `total_reward(...)` for text decoded with special tokens kept.
+- `parse_completion(text)` / `parse_completion_ids(ids, decode, tool_calls_id, args_id, eos_id, special_ids, require_eos) -> ParseResult(kind, calls, text, error)`.
+- `score(parsed, gold) -> RewardBreakdown`.
+- TRL: `spec = token_spec_from_tokenizer(tokenizer)`; `reward_funcs = make_reward_funcs("fine_grained", spec)` (spec is required; a spec without `completion_ids` raises) (format + correctness, summed by TRL) or `make_reward_funcs("binary", spec)`. Each function takes `completions`, `completion_ids` and a `gold_calls` column (JSON string), and returns a list of floats.
+
+**Breakdown keys logged per completion:** `total, format, correctness, binary, parsed, parse_error, n_pred_calls, n_gold_calls, name_score, raw_score, max_raw_score`. During GRPO, TRL logs `rewards/format_reward/mean` and `rewards/correctness_reward/mean` (plus std), and Phase 05 should also log the parse-error counts and `binary` as a diagnostic.
+
+**Known edge cases:**
+- A text answer gets full correctness when no call is expected, whatever its content. Text quality is not judged; this matches ToolRL, which only checks format there.
+- Numbers compare exactly as decimals (`"5" == 5.0`; long ids never collide). Digit strings with leading zeros stay strings (`"007" != 7`). List order matters, and dict key order does not. Case is ignored only for single-word strings (letters, `_`, `-`).
+- Parse failures include text before a call (vLLM would accept it), whitespace inside `[TOOL_CALLS] name`, any other control token outside JSON, and arguments nested more than 32 levels. A reward function never raises: a sample whose scoring fails counts as a parse failure.
+- Truncation: on the token-id path (TRL training, `TokenSpec.require_eos=True` by default) a completion without `</s>` fails with `truncated`. On text from vLLM (evals) `</s>` is optional.
+- 2 xLAM gold calls omit a required `Callable` argument (upstream data). The reward does not check `required`, so the gold still scores the maximum.

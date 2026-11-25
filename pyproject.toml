@@ -18,6 +18,8 @@ dependencies = [
     "huggingface_hub",
     "torch",
     "jsonschema>=4.26.0",
+    "scipy>=1.17.1",
+    "numpy>=2.3.5",
 ]
 
 [dependency-groups]
