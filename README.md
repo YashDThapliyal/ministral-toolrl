@@ -52,6 +52,7 @@ Tables, plots and diagnostics are rebuilt on CPU from the committed results:
 uv run python -m src.report.aggregate
 uv run python -m src.report.plots
 uv run python -m src.report.diagnostics
+uv run python -m src.report.summary_metrics   # cross-seed error types, multi-call, efficiency
 ```
 
 ## Cost
@@ -73,7 +74,7 @@ src/data      download, convert, split, overlap check
 src/reward    parser and reward (format + correctness, binary variant)
 src/train     sft.py, grpo.py, score_prompts.py
 src/eval      local val, API-Bank, BFCL
-src/report    aggregate.py, plots.py, diagnostics.py
+src/report    aggregate.py, plots.py, diagnostics.py, summary_metrics.py
 configs/      one YAML per arm
 scripts/      run_arm.sh, cost_log.py, upload_hf.py, RunPod setup and queue scripts
 results/      eval outputs, cost log, summary tables and plots (adapters are not committed)

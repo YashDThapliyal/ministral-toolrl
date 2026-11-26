@@ -299,6 +299,127 @@ What drives the Qwen numbers:
   4. A reward that pays +4 for any text answer on no-call items, which both models learn to exploit as abstention.
 - **One seed per Qwen arm.** Ministral's seeds moved API-Bank by up to 6 points within an arm, so single-seed Qwen gaps under about 6 points should not be relied on. The API-Bank ordering here (SFT 15 points above GRPO) is larger than that.
 
+## 8. Cross-seed summary metrics (error types, multi-call, training signal, efficiency)
+
+All numbers in this section come from `results/analysis/summary_metrics.json`, produced on CPU from saved files by:
+
+```bash
+uv run python -m src.report.summary_metrics
+```
+
+`base` is evaluated once (no training, greedy decoding). Each SFT seed is compared with that one run. Values separated by slashes are seeds 0 / 1 / 2.
+
+### Error types, `base` vs `sft` (3 seeds)
+
+Local val (363 items, `local_val_predictions.jsonl`; in-distribution: same sources as training):
+
+| Error | `base` | `sft` | Change per seed | Same direction on all seeds |
+|---|---|---|---|---|
+| Not in tool-call format (format reward below 1) | 29 | 11 / 9 / 11 | -62% / -69% / -62% | yes |
+| Unparseable output | 7 | 2 / 2 / 2 | -71% | yes (small counts) |
+| No call where the gold has calls | 15 | 1 / 1 / 2 | -93% / -93% / -87% | yes |
+| Call where the gold has none | 7 | 8 / 6 / 7 | +14% / -14% / 0% | no |
+| Wrong number of calls | 12 | 11 / 8 / 11 | -8% / -33% / -8% | yes |
+| Not exact match | 120 | 71 / 63 / 71 | -41% / -48% / -41% | yes |
+
+API-Bank (597 items, `apibank_predictions.jsonl`, taxonomy from section 3):
+
+| Error | `base` | `sft` | Change per seed |
+|---|---|---|---|
+| Value format only (correct after normalization) | 37 | 5 / 7 / 5 | -87% / -81% / -87% |
+| Wrong value | 148 | 92 / 103 / 102 | -38% / -30% / -31% |
+| No call | 10 | 18 / 16 / 23 | +80% / +60% / +130% |
+| Wrong tool name | 12 | 30 / 17 / 18 | +150% / +42% / +50% |
+| All errors | 227 | 164 / 162 / 169 | -28% / -29% / -26% |
+
+BFCL (3,641 items; `error_type` in the score files under `results/<run>/bfcl/*/score/`). A decoder failure whose raw output is plain text with no tool-call marker is counted as a missed call, otherwise as a malformed call:
+
+| Error | `base` | `sft` | Change per seed |
+|---|---|---|---|
+| Answered in prose instead of calling | 62 | 14 / 7 / 10 | -77% / -89% / -84% |
+| Wrong call count or unmatched parallel call | 110 | 60 / 58 / 60 | -45% / -47% / -45% |
+| Wrong function name | 50 | 29 / 30 / 31 | -42% / -40% / -38% |
+| Type error | 41 | 34 / 35 / 36 | -17% / -15% / -12% |
+| Malformed call | 2 | 0 / 0 / 0 | too few to compare |
+| Wrong or missing arguments | 305 | 293 / 286 / 345 | -4% / -6% / +13% (mixed) |
+| Call on an irrelevant request | 295 | 290 / 366 / 317 | -2% / +24% / +8% (mixed) |
+| All errors | 866 | 721 / 783 / 800 | -17% / -10% / -8% |
+
+SFT removes most format failures and missed calls on every seed. On API-Bank it trades value errors for more `no_call` and wrong-name errors. Ministral shows few type errors on BFCL; the numeric-string problem is specific to Qwen SFT (section 7).
+
+### Items that need 2+ calls
+
+BFCL `parallel*` categories need 2+ calls. BFCL `multiple` needs one call chosen among several functions, so it is listed separately.
+
+| Accuracy (%) | `base` | `sft` | `sft_grpo` |
+|---|---|---|---|
+| Local val, 2+ gold calls (141 items) | 60.99 | 72.34 / 75.18 / 70.21 | 70.92 / 69.50 / 68.09 |
+| BFCL parallel, 4 categories pooled (440) | 85.23 | 90.68 / 92.05 / 91.36 | 90.23 / 80.45 / 89.55 |
+| BFCL `parallel` (200) | 88.50 | 94.00 / 95.50 / 94.50 | 93.50 / 88.00 / 92.50 |
+| BFCL `parallel_multiple` (200) | 84.50 | 89.50 / 90.00 / 90.50 | 89.50 / 74.50 / 89.50 |
+| BFCL `multiple` + `live_multiple` (1,253) | 73.82 | 78.85 / 79.65 / 75.34 | 78.13 / 76.78 / 74.14 |
+
+`live_parallel` (16 items) and `live_parallel_multiple` (24 items) move by up to 30 points between seeds and are not interpreted.
+
+### Relative error reduction vs `base`
+
+Share of the base error (100 minus accuracy) removed: (`sft` accuracy minus `base` accuracy) / (100 minus `base` accuracy).
+
+| Benchmark | `base` | `sft` | Error removed per seed |
+|---|---|---|---|
+| API-Bank overall (597) | 61.98 | 72.53 / 72.86 / 71.69 | 27.7% / 28.6% / 25.5% |
+| API-Bank level 3 (131) | 38.17 | 63.36 / 57.25 / 54.20 | 40.7% / 30.9% / 25.9% |
+| BFCL Non-Live AST, item mean (1,240) | 85.04 | 89.83 / 90.00 / 89.48 | 32.0% / 33.1% / 29.7% |
+| BFCL parallel pooled (440) | 85.23 | 90.68 / 92.05 / 91.36 | 36.9% / 46.2% / 41.5% |
+| BFCL pooled (3,641) | 76.22 | 80.20 / 78.49 / 78.03 | 16.7% / 9.6% / 7.6% |
+| Local val exact match (363) | 66.94 | 80.44 / 82.64 / 80.44 | 40.8% / 47.5% / 40.8% |
+
+Non-Live AST here is the mean over items, not BFCL's mean over categories.
+
+### GRPO training signal (first vs last 10% of steps, `metrics.jsonl`)
+
+Reward is the training reward (maximum 4). Fully correct is `diag/exact_match_rate`, the share of sampled training completions (temperature 1.0) with binary reward 1. These are on-policy training batches, not held-out data. `grpo_filtered` trains on a different, filtered prompt set, so its values are not comparable with `grpo`.
+
+| Run | Steps | Reward | Fully correct | Zero-variance groups, whole run | First 10% | Last 10% |
+|---|---|---|---|---|---|---|
+| `grpo` (1 seed) | 819 | 3.22 to 3.40 | 71.7% to 76.9% | 78.4% | 59.5% | 83.6% |
+| `grpo_filtered` | 369 | 2.76 / 3.23 / 3.03 to 3.75 / 3.57 / 3.65 | 64.3 / 68.8 / 71.5% to 87.2 / 85.2 / 84.9% | 71.8 / 69.6 / 69.8% | 34.5 / 41.2 / 32.4% | 81.3 / 74.3 / 85.4% |
+| `sft_grpo` | 819 | 3.77 / 3.70 / 3.68 to 3.73 / 3.75 / 3.80 | 88.6 / 87.5 / 86.5% to 89.4 / 88.7 / 91.9% | 85.8 / 85.3 / 85.9% | 78.4 / 75.9 / 75.9% | 88.9 / 87.0 / 87.7% |
+
+- Filtering raised the share of groups with nonzero reward variance from 21.6% (`grpo`, one seed) to 28.2% / 30.4% / 30.2%, and over the first 10% of steps from 40.5% to 59 to 68%. Late in training the share falls back to the unfiltered level as the kept prompts are learned.
+- Filtered runs have fewer steps, so their total number of groups with signal is lower (about 416 to 449, against 708 for `grpo`).
+- Plain `grpo` training reward rose while its API-Bank accuracy fell 3.7 points below `base` (section 3), so training reward is not evidence of transfer.
+
+### Compute and efficiency
+
+| Quantity | Value | Source |
+|---|---|---|
+| GPU hours, total | 24.57 | `cost_log.csv`, sum of `gpu_hours` |
+| Cost, total | $42.63 | `cost_log.csv`, sum of `usd` (reconciled to the RunPod balance) |
+| Training runs | 13 (10 Ministral, 3 Qwen) | run directories with `train_summary.json` |
+| Evaluated models | 15, each on local val (363), API-Bank (597), BFCL (3,641) | run directories with `bfcl.json` |
+| Graded eval items | 69,015 | 15 x 4,601 |
+| GRPO steps and rollouts | 5,397 steps, 172,704 completions (32 per step) | `metrics.jsonl` of 9 GRPO runs |
+| Tokens processed in GRPO training | 103.5M | last `num_tokens` per run |
+| Prompt-scoring samples | 26,208 per model (3,276 prompts x 8), 2 models | `prompt_scores_*/summary.json` |
+| vLLM offline sampling (Ministral scoring) | 69.7 completions/s, 4,885 output and 36,888 input tokens/s | final progress line, `prompt_scores_base/score.log` |
+| vLLM offline sampling (Qwen scoring) | 83.4 completions/s, 6,283 output tokens/s | `prompt_scores_qwen_base/score.log` |
+| GRPO step time | 9.0 to 9.2 s per 32 rollouts plus update (Ministral) | `step_time` in `metrics.jsonl` |
+| SFT training time | 0.42 to 0.45 h | `train_summary.json` |
+| GRPO training time, `grpo` vs `grpo_filtered` | 2.41 h vs 0.99 / 0.99 / 1.01 h (-58%) | `train_summary.json` |
+
+The BFCL server logs report generation throughput in 10-second windows (peak 1,142 tokens/s for `base`). The BFCL runner sends few concurrent requests, so these are not capacity figures. At $1.39/hr, training alone costs about $3.35 for `grpo` and $1.39 for `grpo_filtered`, plus a one-time scoring pass of 0.156 h ($0.22). The logged `run_arm` rows (training, evals, upload) are $1.74 to $1.83 for `grpo_filtered` and $3.44 to $3.47 for the 819-step `sft_grpo`. The `grpo` seed-0 row is combined with the `base` evals and is not separable.
+
+### Results that hold on every seed
+
+1. `sft` removes 25.5% to 28.6% of `base`'s API-Bank error (61.98 to 71.69 to 72.86).
+2. `sft` cuts missed calls on local val from 15 to 1 or 2 and format failures from 29 to 9 to 11.
+3. `sft` removes 36.9% to 46.2% of the error on BFCL parallel (2+ call) items and 29.7% to 33.1% on Non-Live AST.
+4. `grpo_filtered` takes 58% less training time than `grpo` and matches `sft` on BFCL pooled (per-seed gap -0.6 to +1.2). Its comparison with `grpo` uses one `grpo` seed.
+5. `sft_grpo` improves BFCL irrelevance accuracy over `sft` by +4.7 / +4.9 / +7.6 points, with no net BFCL gain (section 6).
+
+Results that do not hold on every seed or are too small: `sft` vs `base` on API-Bank `no_call` and wrong-name errors (both increase), BFCL wrong or missing arguments and irrelevance calls (mixed), BFCL malformed calls (2 in `base`), and the `live_parallel` categories.
+
 ## Recommendation: modified GRPO before more seeds
 
 *Status: option B was run as `grpo_filtered` (section 5). The seeds in options B and C are queued in the same pod session (`scripts/queue_filtered.sh`). The measured run cost was $1.83 for `grpo_filtered` seed 0 (1.315 GPU hours at $1.39/hr) and $0.22 for scoring.*
