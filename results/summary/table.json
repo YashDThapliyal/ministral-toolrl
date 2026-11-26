@@ -136,134 +136,182 @@
   "grpo_filtered": {
     "apibank_lv1": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 72.43,
-      "std": null,
+      "n": 3,
+      "mean": 72.01,
+      "std": 0.38,
       "values": [
-        72.43
+        72.43,
+        71.68,
+        71.93
       ]
     },
     "apibank_lv2": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 65.67,
-      "std": null,
+      "n": 3,
+      "mean": 64.18,
+      "std": 2.59,
       "values": [
+        65.67,
+        61.19,
         65.67
       ]
     },
     "apibank_lv3": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 40.46,
-      "std": null,
+      "n": 3,
+      "mean": 35.88,
+      "std": 6.06,
       "values": [
-        40.46
+        40.46,
+        29.01,
+        38.17
       ]
     },
     "apibank_normalized": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 70.02,
-      "std": null,
+      "n": 3,
+      "mean": 68.34,
+      "std": 1.98,
       "values": [
-        70.02
+        70.02,
+        66.16,
+        68.84
       ]
     },
     "apibank_overall": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 64.66,
-      "std": null,
+      "n": 3,
+      "mean": 63.21,
+      "std": 1.84,
       "values": [
-        64.66
+        64.66,
+        61.14,
+        63.82
       ]
     },
     "bfcl_irrelevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 75.71,
-      "std": null,
+      "n": 3,
+      "mean": 76.28,
+      "std": 2.32,
       "values": [
-        75.71
+        75.71,
+        78.83,
+        74.29
       ]
     },
     "bfcl_live": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 75.72,
-      "std": null,
+      "n": 3,
+      "mean": 73.13,
+      "std": 2.35,
       "values": [
-        75.72
+        75.72,
+        72.54,
+        71.13
       ]
     },
     "bfcl_non_live_ast": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 86.81,
-      "std": null,
+      "n": 3,
+      "mean": 86.89,
+      "std": 0.37,
       "values": [
-        86.81
+        86.81,
+        87.29,
+        86.56
       ]
     },
     "bfcl_pooled": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 79.73,
-      "std": null,
+      "n": 3,
+      "mean": 78.96,
+      "std": 1.31,
       "values": [
-        79.73
+        79.73,
+        79.7,
+        77.45
       ]
     },
     "bfcl_relevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 93.75,
-      "std": null,
+      "n": 3,
+      "mean": 91.67,
+      "std": 3.61,
       "values": [
-        93.75
+        93.75,
+        93.75,
+        87.5
       ]
     },
     "local_exact_match": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 76.58,
-      "std": null,
+      "n": 3,
+      "mean": 77.13,
+      "std": 0.55,
       "values": [
-        76.58
+        76.58,
+        77.13,
+        77.69
       ]
     },
     "local_format": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 95.59,
-      "std": null,
+      "n": 3,
+      "mean": 95.22,
+      "std": 0.32,
       "values": [
-        95.59
+        95.59,
+        95.04,
+        95.04
       ]
     }
   },
@@ -404,267 +452,363 @@
   "sft_grpo": {
     "apibank_lv1": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 71.68,
-      "std": null,
+      "n": 3,
+      "mean": 75.77,
+      "std": 3.54,
       "values": [
-        71.68
+        71.68,
+        77.69,
+        77.94
       ]
     },
     "apibank_lv2": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 64.18,
-      "std": null,
+      "n": 3,
+      "mean": 67.16,
+      "std": 3.95,
       "values": [
-        64.18
+        64.18,
+        71.64,
+        65.67
       ]
     },
     "apibank_lv3": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 56.49,
-      "std": null,
+      "n": 3,
+      "mean": 57.76,
+      "std": 3.61,
       "values": [
-        56.49
+        56.49,
+        61.83,
+        54.96
       ]
     },
     "apibank_normalized": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 68.34,
-      "std": null,
+      "n": 3,
+      "mean": 71.75,
+      "std": 3.21,
       "values": [
-        68.34
+        68.34,
+        74.71,
+        72.19
       ]
     },
     "apibank_overall": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 67.5,
-      "std": null,
+      "n": 3,
+      "mean": 70.85,
+      "std": 3.07,
       "values": [
-        67.5
+        67.5,
+        73.53,
+        71.52
       ]
     },
     "bfcl_irrelevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 78.91,
-      "std": null,
+      "n": 3,
+      "mean": 76.87,
+      "std": 3.94,
       "values": [
-        78.91
+        78.91,
+        72.33,
+        79.36
       ]
     },
     "bfcl_live": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 75.72,
-      "std": null,
+      "n": 3,
+      "mean": 73.87,
+      "std": 1.85,
       "values": [
-        75.72
+        75.72,
+        73.87,
+        72.02
       ]
     },
     "bfcl_non_live_ast": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 87.46,
-      "std": null,
+      "n": 3,
+      "mean": 86.38,
+      "std": 2.33,
       "values": [
-        87.46
+        87.46,
+        83.71,
+        87.98
       ]
     },
     "bfcl_pooled": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 80.8,
-      "std": null,
+      "n": 3,
+      "mean": 79.22,
+      "std": 1.72,
       "values": [
-        80.8
+        80.8,
+        77.4,
+        79.46
       ]
     },
     "bfcl_relevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 75.0,
-      "std": null,
+      "n": 3,
+      "mean": 81.25,
+      "std": 16.54,
       "values": [
-        75.0
+        75.0,
+        100.0,
+        68.75
       ]
     },
     "local_exact_match": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 79.89,
-      "std": null,
+      "n": 3,
+      "mean": 79.8,
+      "std": 0.42,
       "values": [
-        79.89
+        79.89,
+        80.17,
+        79.34
       ]
     },
     "local_format": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 96.97,
-      "std": null,
+      "n": 3,
+      "mean": 96.79,
+      "std": 0.32,
       "values": [
-        96.97
+        96.97,
+        96.97,
+        96.42
       ]
     }
   },
   "sft": {
     "apibank_lv1": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 76.19,
-      "std": null,
+      "n": 3,
+      "mean": 77.44,
+      "std": 1.15,
       "values": [
-        76.19
+        76.19,
+        78.45,
+        77.69
       ]
     },
     "apibank_lv2": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 68.66,
-      "std": null,
+      "n": 3,
+      "mean": 69.65,
+      "std": 0.86,
       "values": [
-        68.66
+        68.66,
+        70.15,
+        70.15
       ]
     },
     "apibank_lv3": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 63.36,
-      "std": null,
+      "n": 3,
+      "mean": 58.27,
+      "std": 4.66,
       "values": [
-        63.36
+        63.36,
+        57.25,
+        54.2
       ]
     },
     "apibank_normalized": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 73.37,
-      "std": null,
+      "n": 3,
+      "mean": 73.31,
+      "std": 0.76,
       "values": [
-        73.37
+        73.37,
+        74.04,
+        72.53
       ]
     },
     "apibank_overall": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 72.53,
-      "std": null,
+      "n": 3,
+      "mean": 72.36,
+      "std": 0.6,
       "values": [
-        72.53
+        72.53,
+        72.86,
+        71.69
       ]
     },
     "bfcl_irrelevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 74.2,
-      "std": null,
+      "n": 3,
+      "mean": 71.14,
+      "std": 3.43,
       "values": [
-        74.2
+        74.2,
+        67.44,
+        71.8
       ]
     },
     "bfcl_live": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 76.83,
-      "std": null,
+      "n": 3,
+      "mean": 75.94,
+      "std": 2.35,
       "values": [
-        76.83
+        76.83,
+        77.72,
+        73.28
       ]
     },
     "bfcl_non_live_ast": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 89.27,
-      "std": null,
+      "n": 3,
+      "mean": 89.28,
+      "std": 0.2,
       "values": [
-        89.27
+        89.27,
+        89.48,
+        89.08
       ]
     },
     "bfcl_pooled": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 80.2,
-      "std": null,
+      "n": 3,
+      "mean": 78.91,
+      "std": 1.14,
       "values": [
-        80.2
+        80.2,
+        78.49,
+        78.03
       ]
     },
     "bfcl_relevance": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
+      "n": 3,
       "mean": 93.75,
-      "std": null,
+      "std": 0.0,
       "values": [
+        93.75,
+        93.75,
         93.75
       ]
     },
     "local_exact_match": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 80.44,
-      "std": null,
+      "n": 3,
+      "mean": 81.18,
+      "std": 1.27,
       "values": [
+        80.44,
+        82.64,
         80.44
       ]
     },
     "local_format": {
       "seeds": [
-        0
+        0,
+        1,
+        2
       ],
-      "n": 1,
-      "mean": 96.97,
-      "std": null,
+      "n": 3,
+      "mean": 97.15,
+      "std": 0.32,
       "values": [
+        96.97,
+        97.52,
         96.97
       ]
     }

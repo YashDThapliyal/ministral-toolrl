@@ -24,6 +24,33 @@ Seed-0 results, single-seed (full tables in `results/summary/table.md`):
 | sft | **80.4** | **72.5** | 80.2 |
 | sft_grpo | 79.9 | 67.5 | **80.8** |
 
+## Qwen sanity check: plan and cost estimate (written before any Qwen job starts)
+
+Goal: run the same pipeline (data, reward, LoRA, hyperparameters, steps, evals) on **Qwen2.5-3B-Instruct**. That is a model ToolRL reports: Tables 1 and 2, and the example base model in their `train_grpo.sh`. Only the model changes (DECISIONS [08]).
+
+**Budget rule:**
+- Before every job, read the RunPod balance through the MCP.
+- Start the job only if the balance minus (estimated cost x 1.2) stays at least $1.00. Otherwise skip it and everything after it.
+- Pod `ygrj4cl5k7m0nk`: A100 SXM 80GB, Community Cloud, $1.39/hr (at most $1.50/hr allowed). One pod, no network volume.
+
+**Measured basis (this project's runs):**
+- Ministral plain GRPO, seed 0: 2.407 GPU hours of training (8,665 s, `results/grpo_seed0/train_summary.json`).
+- An eval pass (local val, API-Bank, BFCL) on this pod: 0.31 h. That is the `grpo_filtered` seed 0 run row (1.315 h) minus its training (3,631 s).
+- SFT run with evals: 0.686 h and 0.682 h (`sft` seeds 1 and 2).
+- Scoring pass: 0.156 h.
+- Filtered GRPO run with evals: 1.315 h and 1.253 h.
+
+| Order | Job | Est. GPU hours | Est. cost at $1.39 | With 20% margin |
+|---|---|---|---|---|
+| a | Qwen base eval: BFCL, API-Bank, local val (plus model download) | 0.36 | $0.50 | $0.60 |
+| b | Qwen SFT seed 0 + evals | 0.69 | $0.96 | $1.15 |
+| c | Qwen plain GRPO seed 0 (819 steps) + evals | 2.72 | $3.78 | $4.53 |
+| d1 | Scoring pass with base Qwen (8 samples x 3,276 prompts) | 0.16 | $0.22 | $0.26 |
+| d2 | Qwen filtered GRPO seed 0 + evals (re-estimated from the kept-prompt count before starting) | about 1.3 | about $1.81 | about $2.17 |
+| | Total | about 5.2 | about $7.27 | about $8.71 |
+
+At planning time (2026-11-26 07:05 UTC) the balance was $13.73. About $13.2 is expected when the Ministral queue ends, so all four jobs should fit with about $4.50 left.
+
 **Current phase:** 08 (source of truth: `uv run python scripts/mark_phase.py --status`)
 
 ## Phase checklist

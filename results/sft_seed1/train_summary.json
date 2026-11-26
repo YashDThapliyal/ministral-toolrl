@@ -1,0 +1,10 @@
+{
+  "arm": "sft",
+  "seed": 1,
+  "train_rows": 3276,
+  "skipped_rows": {},
+  "lora_targets": 182,
+  "global_steps": 410,
+  "train_loss": 0.19326409084591786,
+  "wall_clock_s": 1515.3783543109894
+}

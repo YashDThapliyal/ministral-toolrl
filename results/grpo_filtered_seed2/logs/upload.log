@@ -1,0 +1,392 @@
+/workspace/ministral-toolrl/.venv/lib/python3.12/site-packages/huggingface_hub/_commit_api.py:351: UserWarning: About to update multiple times the same file in the same commit: 'README.md'. This can cause undesired inconsistencies in your repo.
+  warnings.warn(
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...adapter_model.safetensors:   0%|          | 11.3kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+  ...adapter_model.safetensors:   0%|          | 11.3kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :   8%|▊         | 16.8MB /  216MB,   ???B/s  
+
+  ...adapter_model.safetensors:   0%|          | 11.3kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+  ...adapter_model.safetensors:   0%|          | 11.3kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+  ...adapter_model.safetensors:   0%|          | 11.3kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+  ...adapter_model.safetensors:   0%|          |  561kB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :   8%|▊         | 17.3MB /  216MB, 1.66MB/s  
+New Data Upload               :   1%|          |  550kB / 67.1MB, 54.3kB/s  [A
+
+  ...adapter_model.safetensors:   1%|▏         | 2.76MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :   9%|▉         | 19.5MB /  216MB, 1.86MB/s  
+New Data Upload               :   2%|▏         | 2.75MB /  134MB,  270kB/s  [A
+
+  ...adapter_model.safetensors:   7%|▋         | 13.2MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :  14%|█▍        | 30.0MB /  216MB, 2.87MB/s  
+New Data Upload               :  10%|▉         | 13.2MB /  134MB, 1.29MB/s  [A
+
+  ...adapter_model.safetensors:  12%|█▏        | 23.7MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :  19%|█▊        | 40.4MB /  216MB, 3.87MB/s  
+New Data Upload               :  18%|█▊        | 23.6MB /  134MB, 2.30MB/s  [A
+
+  ...adapter_model.safetensors:  19%|█▉        | 38.5MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :  26%|██▌       | 55.2MB /  216MB, 5.28MB/s  
+New Data Upload               :  19%|█▉        | 38.5MB /  199MB, 3.73MB/s  [A
+
+  ...adapter_model.safetensors:  29%|██▉       | 58.2MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :  35%|███▍      | 75.0MB /  216MB, 7.15MB/s  
+New Data Upload               :  29%|██▉       | 58.2MB /  199MB, 5.62MB/s  [A
+
+  ...adapter_model.safetensors:  41%|████      | 80.8MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[AProcessing Files (1 / 4)      :  45%|████▌     | 97.5MB /  216MB, 9.26MB/s  
+New Data Upload               :  41%|████      | 80.7MB /  199MB, 7.74MB/s  [A
+
+
+
+  ...3256.c89521dadbb8.31749.0:   3%|▎         | 29.5kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:   3%|▎         | 7.34kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors:  53%|█████▎    |  104MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0:   3%|▎         | 29.5kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:   3%|▎         | 7.34kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      :  56%|█████▌    |  121MB /  216MB, 11.5MB/s  
+New Data Upload               :  53%|█████▎    |  104MB /  199MB, 9.96MB/s  [A
+
+  ...adapter_model.safetensors:  65%|██████▍   |  128MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0:  26%|██▌       |  221kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:  26%|██▌       | 55.1kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      :  67%|██████▋   |  145MB /  216MB, 13.7MB/s  
+New Data Upload               :  65%|██████▍   |  129MB /  199MB, 12.2MB/s  [A
+
+  ...adapter_model.safetensors:  78%|███████▊  |  153MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0:  48%|████▊     |  413kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:  48%|████▊     |  103kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      :  79%|███████▉  |  171MB /  216MB, 16.0MB/s  
+New Data Upload               :  77%|███████▋  |  154MB /  199MB, 14.5MB/s  [A
+
+  ...adapter_model.safetensors:  91%|█████████ |  180MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0:  72%|███████▏  |  620kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:  72%|███████▏  |  154kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      :  92%|█████████▏|  197MB /  216MB, 18.4MB/s  
+New Data Upload               :  91%|█████████ |  180MB /  199MB, 16.9MB/s  [A
+
+  ...adapter_model.safetensors:  99%|█████████▉|  195MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0:  96%|█████████▋|  834kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png:  96%|█████████▋|  207kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      :  99%|█████████▉|  213MB /  216MB, 19.7MB/s  
+New Data Upload               :  99%|█████████▉|  196MB /  199MB, 18.3MB/s  [A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      : 100%|█████████▉|  216MB /  216MB, 19.8MB/s  
+New Data Upload               : 100%|█████████▉|  199MB /  199MB, 18.3MB/s  [A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      : 100%|█████████▉|  216MB /  216MB, 18.7MB/s  
+New Data Upload               : 100%|█████████▉|  199MB /  199MB, 17.3MB/s  [A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[AProcessing Files (1 / 4)      : 100%|█████████▉|  216MB /  216MB, 18.3MB/s  
+New Data Upload               : 100%|█████████▉|  199MB /  199MB, 17.0MB/s  [A
+
+  ...adapter_model.safetensors: 100%|█████████▉|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|█████████▉|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|█████████▉|  215kB /  215kB            [A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|██████████|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|██████████|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|██████████|  215kB /  215kB            [A[A[A[A[AProcessing Files (4 / 4)      : 100%|██████████|  216MB /  216MB, 18.0MB/s  
+New Data Upload               : 100%|██████████|  199MB /  199MB, 16.7MB/s  [A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|██████████|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|██████████|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|██████████|  215kB /  215kB            [A[A[A[A[A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|██████████|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|██████████|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|██████████|  215kB /  215kB            [A[A[A[A[A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+  ...adapter_model.safetensors: 100%|██████████|  198MB /  198MB            [A[A
+
+
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            [A[A[A
+
+
+
+  ...3256.c89521dadbb8.31749.0: 100%|██████████|  865kB /  865kB            [A[A[A[A
+
+
+
+
+  ...ed_seed2/reward_curve.png: 100%|██████████|  215kB /  215kB            [A[A[A[A[A
+
+
+
+
+
+Validating                    : ██████████| 100%            [A[A[A[A[A[AProcessing Files (4 / 4)      : 100%|██████████|  216MB /  216MB, 17.5MB/s  
+New Data Upload               : 100%|██████████|  199MB /  199MB, 16.2MB/s  
+Validating                    : ██████████| 100%            
+  ...adapter_model.safetensors: 100%|██████████|  198MB /  198MB            
+  ...seed2/adapter/tekken.json: 100%|██████████| 16.8MB / 16.8MB            
+  ...3256.c89521dadbb8.31749.0: 100%|██████████|  865kB /  865kB            
+  ...ed_seed2/reward_curve.png: 100%|██████████|  215kB /  215kB            
+uploaded 21 files to YashDT/ministral-3b-toolrl-grpo-filtered-seed2 (private)

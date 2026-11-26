@@ -212,6 +212,35 @@ Accuracy: local val 76.58, API-Bank 64.66 strict and 70.02 normalized, BFCL pool
 
 A hypothesis consistent with these numbers: with all 3,276 prompts, about four in five groups carried no gradient. The remaining updates came from whichever prompts happened to vary, a smaller and less controlled subset. That subset may have produced the behaviors that hurt transfer (extra calls, guessed years, refusals at API-Bank level 3). The logs do not record which prompts the signal came from, so this is untested. With one seed per arm, the multi-seed runs have to confirm even the direction of the effect.
 
+## 6. Multi-seed results (seeds 0, 1, 2)
+
+Source: `results/summary/table.md` and `results/summary/seed_gaps.json` (`python -m src.report.aggregate`). `sft`, `sft_grpo` and `grpo_filtered` have three training seeds each. `base` is deterministic, and `grpo` (all prompts) has seed 0 only. Mean ± sample standard deviation across seeds:
+
+| Arm | Seeds | Local val | API-Bank strict | API-Bank normalized | BFCL pooled | BFCL irrelevance (1,124) |
+|---|---|---|---|---|---|---|
+| base | 1 (deterministic) | 66.94 | 61.98 | 68.17 | 76.22 | 73.75 |
+| sft | 3 | 81.18 ± 1.27 | 72.36 ± 0.60 | 73.31 ± 0.76 | 78.91 ± 1.14 | 71.14 ± 3.43 |
+| grpo | 1 | 76.58 | 58.29 | 64.66 | 76.49 | 74.20 |
+| grpo_filtered | 3 | 77.13 ± 0.55 | 63.21 ± 1.84 | 68.34 ± 1.98 | 78.96 ± 1.31 | 76.28 ± 2.32 |
+| sft_grpo | 3 | 79.80 ± 0.42 | 70.85 ± 3.07 | 71.75 ± 3.21 | 79.22 ± 1.72 | 76.87 ± 3.94 |
+
+Seed-matched gaps (mean of per-seed gaps, range over seeds). `sft_grpo` seed N starts from `sft` seed N:
+
+| Comparison | Local val | API-Bank | BFCL pooled | BFCL irrelevance |
+|---|---|---|---|---|
+| sft - base | +14.2 [+13.5, +15.7] | +10.4 [+9.7, +10.9] | +2.7 [+1.8, +4.0] | -2.6 [-6.3, +0.4] |
+| grpo_filtered - base | +10.2 [+9.6, +10.7] | +1.2 [-0.8, +2.7] | +2.7 [+1.2, +3.5] | +2.5 [+0.5, +5.1] |
+| sft_grpo - base | +12.9 [+12.4, +13.2] | +8.9 [+5.5, +11.6] | +3.0 [+1.2, +4.6] | +3.1 [-1.4, +5.6] |
+| sft_grpo - sft | -1.4 [-2.5, -0.6] | -1.5 [-5.0, +0.7] | +0.3 [-1.1, +1.4] | +5.7 [+4.7, +7.6] |
+| grpo_filtered - sft | -4.0 [-5.5, -2.8] | -9.2 [-11.7, -7.9] | +0.1 [-0.6, +1.2] | +5.1 [+1.5, +11.4] |
+
+The three seeds change several seed-0 readings:
+
+- **SFT is the most reliable arm.** It beats base on every metric except BFCL irrelevance in all three seeds. API-Bank varies by only ±0.6 across seeds.
+- **Filtered GRPO's BFCL result replicates; its API-Bank result does not.** On BFCL, `grpo_filtered` beats base in every seed (+1.2 to +3.5) and matches SFT on average (+0.1). On API-Bank, the seed-0 gain over base (+2.7) shrinks to +1.2 on average, with one seed below base (-0.8). Level 3 is the least stable cell: 40.46, 29.01 and 38.17 across seeds. Seed 1 falls back to the level-3 accuracy of unfiltered `grpo` (29.01).
+- **SFT then GRPO consistently abstains more, but its API-Bank cost does not replicate.** BFCL irrelevance rises over the matching SFT seed in all three seeds (+4.7 to +7.6). The seed-0 API-Bank drop (-5.0) did not repeat (+0.7, -0.2), so the mean cost is -1.5. Calls on the 16 live_relevance items are unstable: 75.0, 100.0 and 68.75.
+- **Seed spread is as large as many single-seed gaps.** BFCL pooled moves by up to 3.4 points between seeds of the same arm (`sft_grpo`: 77.40 to 80.80), and API-Bank by up to 6.0 (`sft_grpo`). Seed-0 conclusions in sections 1 to 5 that rest on gaps of a few points should be read with that in mind.
+
 ## Recommendation: modified GRPO before more seeds
 
 *Status: option B was run as `grpo_filtered` (section 5). The seeds in options B and C are queued in the same pod session (`scripts/queue_filtered.sh`). The measured run cost was $1.83 for `grpo_filtered` seed 0 (1.315 GPU hours at $1.39/hr) and $0.22 for scoring.*

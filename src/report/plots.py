@@ -28,7 +28,7 @@ import numpy as np  # noqa: E402
 
 from src.report.aggregate import ARM_LABELS, ARM_ORDER, RUN_RE  # noqa: E402
 
-GRPO_ARMS = ("grpo", "sft_grpo", "grpo_filtered", "grpo_binary")
+GRPO_ARMS = ("grpo", "sft_grpo", "grpo_filtered", "grpo_binary", "qwen_grpo", "qwen_grpo_filtered")
 COLORS = {
     "base": "#7f7f7f",
     "sft": "#2ca02c",
@@ -36,6 +36,10 @@ COLORS = {
     "sft_grpo": "#d62728",
     "grpo_filtered": "#9467bd",
     "grpo_binary": "#8c564b",
+    "qwen_base": "#c7c7c7",
+    "qwen_sft": "#98df8a",
+    "qwen_grpo": "#aec7e8",
+    "qwen_grpo_filtered": "#c5b0d5",
 }
 SMOOTH = 25
 
@@ -83,7 +87,7 @@ def plot_bars(table: dict[str, Any], path: Path) -> None:
     """BFCL pooled and API-Bank strict accuracy by arm, with seed dots and std error bars."""
     metrics = (("bfcl_pooled", "BFCL v4 single-turn, pooled"), ("apibank_overall", "API-Bank"))
     arms = [a for a in ARM_ORDER if a in table]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    fig, axes = plt.subplots(1, 2, figsize=(max(11, 1.4 * len(arms) + 3), 4.6))
     for ax, (key, label) in zip(axes, metrics, strict=True):
         for i, arm in enumerate(arms):
             c = table[arm].get(key)

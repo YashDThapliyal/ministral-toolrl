@@ -20,6 +20,23 @@ from src.report.aggregate import ARM_LABELS, RUN_RE, run_metrics  # noqa: E402
 
 CARD = "MODEL_CARD.md"
 BASE_MODEL = "mistralai/Ministral-3-3B-Instruct-2512-BF16"
+BASE_REVISION = "ef287ce"
+
+
+def base_model(run_dir: Path) -> tuple[str, str, str, str]:
+    """(model id, short revision, license, model class) from the run's config snapshot."""
+    cfg_path = run_dir / "config.yaml"
+    if not cfg_path.exists():
+        return BASE_MODEL, BASE_REVISION, "apache-2.0", "Mistral3ForConditionalGeneration"
+    import yaml
+
+    cfg = yaml.safe_load(cfg_path.read_text())
+    return (
+        cfg["model_id"],
+        str(cfg.get("model_revision") or "main")[:7],
+        cfg.get("model_license", "apache-2.0"),
+        cfg.get("model_class", "AutoModelForCausalLM"),
+    )
 
 
 def fmt(metrics: dict[str, float], key: str) -> str:
@@ -33,6 +50,7 @@ def card(run_dir: Path) -> str:
     if not m:
         raise ValueError(f"not a run directory name: {run_dir.name}")
     arm, seed = m["arm"], m["seed"]
+    model, rev, license_, cls = base_model(run_dir)
     metrics = run_metrics(run_dir)
     summary: dict[str, Any] = {}
     if (run_dir / "train_summary.json").exists():
@@ -49,15 +67,15 @@ def card(run_dir: Path) -> str:
     init = summary.get("init_adapter")
     lines = [
         "---",
-        f"base_model: {BASE_MODEL}",
+        f"base_model: {model}",
         "library_name: peft",
-        "license: apache-2.0",
+        f"license: {license_}",
         "tags: [lora, tool-calling, function-calling, grpo, trl]",
         "---",
         "",
-        f"# Ministral 3 3B tool calling: {ARM_LABELS.get(arm, arm)}, seed {seed}",
+        f"# {model.split('/')[-1]} tool calling: {ARM_LABELS.get(arm, arm)}, seed {seed}",
         "",
-        f"LoRA adapter for `{BASE_MODEL}` (revision `ef287ce`) trained for tool calling on",
+        f"LoRA adapter for `{model}` (revision `{rev}`) trained for tool calling on",
         "ToolRL's training mix (ToolACE, xLAM, Hammer; 3,276 rows). Part of a comparison of SFT",
         "and GRPO; see the project README and REPORT for all arms.",
         "",
@@ -86,15 +104,20 @@ def card(run_dir: Path) -> str:
         "",
         "```python",
         "from peft import PeftModel",
-        "from transformers import Mistral3ForConditionalGeneration",
+        f"from transformers import {cls}",
         "",
-        "base = Mistral3ForConditionalGeneration.from_pretrained(",
-        f'    "{BASE_MODEL}", revision="ef287ce", dtype="bfloat16"',
+        f"base = {cls}.from_pretrained(",
+        f'    "{model}", revision="{rev}", dtype="bfloat16"',
         ")",
         'model = PeftModel.from_pretrained(base, "<this repo>")',
         "```",
         "",
-        "Tool calls use Mistral's native format: `[TOOL_CALLS]name[ARGS]{...}`.",
+        "Tool calls use the model's native format"
+        + (
+            ": `[TOOL_CALLS]name[ARGS]{...}`."
+            if "Mistral" in cls
+            else ": `<tool_call>{...}</tool_call>`."
+        ),
         "",
     ]
     return "\n".join(lines)

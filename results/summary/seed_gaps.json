@@ -1,0 +1,432 @@
+{
+  "sft-base": {
+    "local_exact_match": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        13.5,
+        15.7,
+        13.5
+      ],
+      "mean": 14.23,
+      "std": 1.27,
+      "min": 13.5,
+      "max": 15.7
+    },
+    "apibank_overall": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        10.55,
+        10.88,
+        9.71
+      ],
+      "mean": 10.38,
+      "std": 0.6,
+      "min": 9.71,
+      "max": 10.88
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        3.98,
+        2.28,
+        1.81
+      ],
+      "mean": 2.69,
+      "std": 1.14,
+      "min": 1.81,
+      "max": 3.98
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        0.44,
+        -6.32,
+        -1.96
+      ],
+      "mean": -2.61,
+      "std": 3.43,
+      "min": -6.32,
+      "max": 0.44
+    }
+  },
+  "grpo-base": {
+    "local_exact_match": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        9.64
+      ],
+      "mean": 9.64,
+      "std": null,
+      "min": 9.64,
+      "max": 9.64
+    },
+    "apibank_overall": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        -3.69
+      ],
+      "mean": -3.69,
+      "std": null,
+      "min": -3.69,
+      "max": -3.69
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        0.27
+      ],
+      "mean": 0.27,
+      "std": null,
+      "min": 0.27,
+      "max": 0.27
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        0.44
+      ],
+      "mean": 0.44,
+      "std": null,
+      "min": 0.44,
+      "max": 0.44
+    }
+  },
+  "grpo_filtered-base": {
+    "local_exact_match": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        9.64,
+        10.19,
+        10.74
+      ],
+      "mean": 10.19,
+      "std": 0.55,
+      "min": 9.64,
+      "max": 10.74
+    },
+    "apibank_overall": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        2.68,
+        -0.84,
+        1.84
+      ],
+      "mean": 1.23,
+      "std": 1.84,
+      "min": -0.84,
+      "max": 2.68
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        3.52,
+        3.49,
+        1.24
+      ],
+      "mean": 2.75,
+      "std": 1.31,
+      "min": 1.24,
+      "max": 3.52
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        1.96,
+        5.07,
+        0.53
+      ],
+      "mean": 2.52,
+      "std": 2.32,
+      "min": 0.53,
+      "max": 5.07
+    }
+  },
+  "sft_grpo-base": {
+    "local_exact_match": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        12.95,
+        13.22,
+        12.4
+      ],
+      "mean": 12.86,
+      "std": 0.42,
+      "min": 12.4,
+      "max": 13.22
+    },
+    "apibank_overall": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        5.52,
+        11.55,
+        9.54
+      ],
+      "mean": 8.87,
+      "std": 3.07,
+      "min": 5.52,
+      "max": 11.55
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        4.59,
+        1.18,
+        3.24
+      ],
+      "mean": 3.0,
+      "std": 1.72,
+      "min": 1.18,
+      "max": 4.59
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        5.16,
+        -1.42,
+        5.6
+      ],
+      "mean": 3.11,
+      "std": 3.94,
+      "min": -1.42,
+      "max": 5.6
+    }
+  },
+  "sft_grpo-sft": {
+    "local_exact_match": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        -0.55,
+        -2.48,
+        -1.1
+      ],
+      "mean": -1.38,
+      "std": 0.99,
+      "min": -2.48,
+      "max": -0.55
+    },
+    "apibank_overall": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        -5.03,
+        0.67,
+        -0.17
+      ],
+      "mean": -1.51,
+      "std": 3.08,
+      "min": -5.03,
+      "max": 0.67
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        0.6,
+        -1.1,
+        1.43
+      ],
+      "mean": 0.31,
+      "std": 1.29,
+      "min": -1.1,
+      "max": 1.43
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        4.72,
+        4.89,
+        7.56
+      ],
+      "mean": 5.72,
+      "std": 1.59,
+      "min": 4.72,
+      "max": 7.56
+    }
+  },
+  "grpo_filtered-grpo": {
+    "local_exact_match": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        0.0
+      ],
+      "mean": 0.0,
+      "std": null,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "apibank_overall": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        6.37
+      ],
+      "mean": 6.37,
+      "std": null,
+      "min": 6.37,
+      "max": 6.37
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        3.24
+      ],
+      "mean": 3.24,
+      "std": null,
+      "min": 3.24,
+      "max": 3.24
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0
+      ],
+      "per_seed": [
+        1.51
+      ],
+      "mean": 1.51,
+      "std": null,
+      "min": 1.51,
+      "max": 1.51
+    }
+  },
+  "grpo_filtered-sft": {
+    "local_exact_match": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        -3.86,
+        -5.51,
+        -2.75
+      ],
+      "mean": -4.04,
+      "std": 1.39,
+      "min": -5.51,
+      "max": -2.75
+    },
+    "apibank_overall": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        -7.87,
+        -11.72,
+        -7.87
+      ],
+      "mean": -9.15,
+      "std": 2.22,
+      "min": -11.72,
+      "max": -7.87
+    },
+    "bfcl_pooled": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        -0.47,
+        1.21,
+        -0.58
+      ],
+      "mean": 0.05,
+      "std": 1.0,
+      "min": -0.58,
+      "max": 1.21
+    },
+    "bfcl_irrelevance": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": [
+        1.51,
+        11.39,
+        2.49
+      ],
+      "mean": 5.13,
+      "std": 5.44,
+      "min": 1.51,
+      "max": 11.39
+    }
+  }
+}

@@ -1,0 +1,2 @@
+{"mean_category_accuracy": 0.8151276857240763, "pooled_accuracy": 0.7802801428179071, "n_items": 3641}
+wrote /workspace/ministral-toolrl/results/sft_seed2/bfcl.json

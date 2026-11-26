@@ -1,0 +1,5 @@
+== train (sft, resumes from the latest checkpoint if any) 22:31:37Z
+== eval local 22:57:27Z
+== eval apibank 22:58:32Z
+== eval bfcl 22:59:36Z
+== upload to Hugging Face (private) 23:12:39Z

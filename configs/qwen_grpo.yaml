@@ -1,0 +1,15 @@
+inherit: grpo.yaml
+arm: qwen_grpo
+# Qwen sanity check: only the model changes (DECISIONS [08]). These model keys are identical in
+# every qwen_*.yaml (tests/test_qwen.py checks it).
+model_id: Qwen/Qwen2.5-3B-Instruct
+model_revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+model_class: AutoModelForCausalLM
+fallback_model_id: null
+completion_format: qwen_proxy
+vllm_tool_parser: hermes
+# vllm serve would otherwise apply Qwen's generation_config defaults (repetition_penalty 1.05,
+# top_k 20, top_p 0.8) to BFCL requests; Ministral has none, so this keeps decoding greedy.
+vllm_generation_config: vllm
+model_license: qwen-research
+estimated_gpu_hours: 2.75  # Ministral grpo seed 0: 2.41 h train (8,665 s) + 0.31 h evals

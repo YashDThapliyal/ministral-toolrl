@@ -1,0 +1,19 @@
+Q START pod ygrj4cl5k7m0nk rate 1.39 max 47 2026-11-25T21:03:17Z
+Q score start (cap 46.37) 2026-11-25T21:03:17Z
+Q score done {"n_prompts": 3276, "all_pass": 1038, "all_fail": 760, "mixed": 1478} 2026-11-25T21:12:40Z
+Q filter kept 1478 of 3276 prompts -> data/processed/train_filtered.jsonl 2026-11-25T21:12:41Z
+Q run grpo_filtered 0 start (effective cap 46.37) 2026-11-25T21:12:41Z
+Q run grpo_filtered 0 ok 2026-11-25T22:31:36Z
+Q run sft 1 start (effective cap 46.37) 2026-11-25T22:31:36Z
+Q run sft 1 ok 2026-11-25T23:12:45Z
+Q run sft 2 start (effective cap 46.37) 2026-11-25T23:12:45Z
+Q run sft 2 ok 2026-11-25T23:53:39Z
+Q run sft_grpo 1 start (effective cap 46.37) 2026-11-25T23:53:39Z
+Q run sft_grpo 1 ok 2026-11-26T02:23:22Z
+Q run sft_grpo 2 start (effective cap 46.37) 2026-11-26T02:23:22Z
+Q run sft_grpo 2 ok 2026-11-26T04:51:45Z
+Q run grpo_filtered 1 start (effective cap 46.37) 2026-11-26T04:51:45Z
+Q run grpo_filtered 1 ok 2026-11-26T06:06:56Z
+Q run grpo_filtered 2 start (effective cap 46.37) 2026-11-26T06:06:57Z
+Q run grpo_filtered 2 ok 2026-11-26T07:22:30Z
+Q DONE ok 2026-11-26T07:22:30Z

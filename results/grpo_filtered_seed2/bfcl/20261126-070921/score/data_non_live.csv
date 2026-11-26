@@ -1,0 +1,2 @@
+Rank,Model,Non-Live Overall Acc,AST Summary,Simple AST,Python Simple AST,Java Simple AST,JavaScript Simple AST,Multiple AST,Parallel AST,Parallel Multiple AST,Irrelevance Detection
+1,Ministral-3-3B ToolRL FC (vLLM mistral parser),86.56%,86.56%,73.25%,91.75%,66.00%,62.00%,95.00%,91.00%,87.00%,78.33%

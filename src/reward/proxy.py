@@ -1,11 +1,12 @@
-"""Completion parser for the local proxy model (Qwen2.5-0.5B-Instruct), used only on the Mac.
+"""Completion parser for Qwen2.5 models: the local proxy (Qwen2.5-0.5B-Instruct) and the
+Qwen2.5-3B-Instruct sanity check (`configs/qwen_*.yaml`, DECISIONS [08]).
 
 Qwen writes tool calls as
     <tool_call>\n{"name": ..., "arguments": {...}}\n</tool_call>
 and ends a turn with <|im_end|>. This module rewrites that into Mistral's native text
 ([TOOL_CALLS]name[ARGS]{...}) and parses it with the same rules as the real reward, so the local
-GRPO dry run has a learnable reward. It is never used for Ministral and its results are never
-reported.
+GRPO dry run has a learnable reward. It is never used for Ministral. Proxy (0.5B) results are
+never reported; Qwen2.5-3B results are reported as the sanity check.
 """
 
 from __future__ import annotations

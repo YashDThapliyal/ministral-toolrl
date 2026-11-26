@@ -3,7 +3,8 @@
 Usage (from the repo root):
   python scripts/upload_hf.py <run_name> [--dry]
 
-Repo: `<HF_REPO_PREFIX or whoami()>/ministral-3b-toolrl-<run-name-with-dashes>`, created
+Repo: `<HF_REPO_PREFIX or whoami()>/ministral-3b-toolrl-<run-name-with-dashes>` (Qwen runs:
+`qwen2.5-3b-toolrl-...`), created
 private (made public only at release). The adapter files go to the repo root (so PEFT loads
 the repo directly); eval results, metrics, config, summary, TensorBoard events and logs go
 under `results/`. `training_args.bin` (a pickle) is skipped. HF_TOKEN comes from the
@@ -37,9 +38,16 @@ RESULT_FILES = (
 RESULT_DIRS = ("tb", "logs")
 
 
+QWEN_STEM = "qwen2.5-3b-toolrl"
+
+
 def repo_id(run_name: str, prefix: str, user: str) -> str:
-    """`<prefix or user>/ministral-3b-toolrl-<run-name>` with underscores as dashes."""
-    return f"{prefix or user}/{REPO_STEM}-{run_name.replace('_', '-')}"
+    """`<prefix or user>/ministral-3b-toolrl-<run-name>` with underscores as dashes; Qwen
+    sanity-check runs (`qwen_<arm>_seed<N>`) go to `qwen2.5-3b-toolrl-<arm>-seed<N>`."""
+    stem, name = REPO_STEM, run_name
+    if run_name.startswith("qwen_"):
+        stem, name = QWEN_STEM, run_name.removeprefix("qwen_")
+    return f"{prefix or user}/{stem}-{name.replace('_', '-')}"
 
 
 def upload_plan(run_dir: Path) -> list[tuple[Path, str]]:

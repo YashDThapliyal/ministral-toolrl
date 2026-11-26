@@ -1,0 +1,33 @@
+{
+  "run_name": "sft_seed2",
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "model_revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+  "adapter": "results/sft_seed2/adapter",
+  "backend": "vllm",
+  "max_new_tokens": 512,
+  "decoding": "greedy",
+  "n_items": 597,
+  "metrics": {
+    "overall_acc": 71.69,
+    "normalized_overall_acc": 72.53,
+    "levels": {
+      "lv1": {
+        "n": 399,
+        "acc": 77.69,
+        "normalized_acc": 78.2
+      },
+      "lv2": {
+        "n": 67,
+        "acc": 70.15,
+        "normalized_acc": 70.15
+      },
+      "lv3": {
+        "n": 131,
+        "acc": 54.2,
+        "normalized_acc": 56.49
+      }
+    },
+    "n": 597,
+    "skipped": []
+  }
+}

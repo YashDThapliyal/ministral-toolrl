@@ -1,0 +1,2 @@
+Rank,Model,Live Overall Acc,AST Summary,Python Simple AST,Python Multiple AST,Python Parallel AST,Python Parallel Multiple AST,Irrelevance Detection,Relevance Detection
+1,Ministral-3-3B ToolRL FC (vLLM mistral parser),73.87%,73.87%,76.74%,73.22%,81.25%,66.67%,71.04%,100.00%

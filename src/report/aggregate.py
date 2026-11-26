@@ -21,7 +21,18 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-ARM_ORDER = ("base", "sft", "grpo", "sft_grpo", "grpo_filtered", "grpo_binary")
+ARM_ORDER = (
+    "base",
+    "sft",
+    "grpo",
+    "sft_grpo",
+    "grpo_filtered",
+    "grpo_binary",
+    "qwen_base",
+    "qwen_sft",
+    "qwen_grpo",
+    "qwen_grpo_filtered",
+)
 ARM_LABELS = {
     "base": "Base (no training)",
     "sft": "SFT",
@@ -29,6 +40,10 @@ ARM_LABELS = {
     "sft_grpo": "SFT then GRPO",
     "grpo_filtered": "GRPO cold start, filtered prompts",
     "grpo_binary": "GRPO cold start, binary reward",
+    "qwen_base": "Qwen2.5-3B base (no training)",
+    "qwen_sft": "Qwen2.5-3B SFT",
+    "qwen_grpo": "Qwen2.5-3B GRPO (cold start)",
+    "qwen_grpo_filtered": "Qwen2.5-3B GRPO, filtered prompts",
 }
 RUN_RE = re.compile(r"^(?P<arm>[a-z_]+)_seed(?P<seed>0|[1-9]\d*)$")
 
@@ -130,7 +145,89 @@ API_COLS = (
 )
 
 
-def markdown(table: dict[str, Any], reference: dict[str, Any] | None) -> str:
+SEED_PAIRS = (
+    ("sft", "base"),
+    ("grpo", "base"),
+    ("grpo_filtered", "base"),
+    ("sft_grpo", "base"),
+    ("sft_grpo", "sft"),
+    ("grpo_filtered", "grpo"),
+    ("grpo_filtered", "sft"),
+)
+GAP_KEYS = (
+    ("local_exact_match", "Local val"),
+    ("apibank_overall", "API-Bank"),
+    ("bfcl_pooled", "BFCL pooled"),
+    ("bfcl_irrelevance", "BFCL irrelevance"),
+)
+
+
+def seed_gaps(
+    runs: dict[str, dict[int, dict[str, float]]], a: str, b: str, key: str
+) -> dict | None:
+    """Gap a - b per seed. Base (no training) is compared at its seed 0 for every seed; any
+    other pair uses the seeds both arms have (sft_grpo seed N starts from sft seed N)."""
+    if a not in runs or b not in runs:
+        return None
+    seeds = sorted(runs[a]) if b == "base" else sorted(set(runs[a]) & set(runs[b]))
+    pairs = [
+        (s, runs[a][s][key] - runs[b][0 if b == "base" else s][key])
+        for s in seeds
+        if key in runs[a][s] and key in runs[b][0 if b == "base" else s]
+    ]
+    if not pairs:
+        return None
+    gaps = [g for _, g in pairs]
+    return {
+        "seeds": [s for s, _ in pairs],
+        "per_seed": [round(g, 2) for g in gaps],
+        "mean": round(statistics.fmean(gaps), 2),
+        "std": round(statistics.stdev(gaps), 2) if len(gaps) > 1 else None,
+        "min": round(min(gaps), 2),
+        "max": round(max(gaps), 2),
+    }
+
+
+def gap_table(runs: dict[str, dict[int, dict[str, float]]]) -> dict[str, dict[str, Any]]:
+    """{"a-b": {metric: seed_gaps}} for every comparison with data."""
+    out: dict[str, dict[str, Any]] = {}
+    for a, b in SEED_PAIRS:
+        cells = {k: seed_gaps(runs, a, b, k) for k, _ in GAP_KEYS}
+        if any(cells.values()):
+            out[f"{a}-{b}"] = cells
+    return out
+
+
+def gap_markdown(gaps: dict[str, dict[str, Any]]) -> list[str]:
+    """Seed-matched gap table: mean gap, range over seeds, and the seed count."""
+    lines = [
+        "### Seed-matched gaps (points)",
+        "",
+        "Mean of per-seed gaps, with the range over seeds in brackets. Seed-matched: sft_grpo",
+        "seed N starts from sft seed N. Base is deterministic and is compared as is.",
+        "",
+        "| Comparison | " + " | ".join(n for _, n in GAP_KEYS) + " |",
+        "|---" * (len(GAP_KEYS) + 1) + "|",
+    ]
+    for name, cells in gaps.items():
+        row = []
+        for k, _ in GAP_KEYS:
+            c = cells.get(k)
+            if c is None:
+                row.append("TBD")
+            elif len(c["seeds"]) == 1:
+                row.append(f"{c['mean']:+.2f} (1 seed)")
+            else:
+                row.append(
+                    f"{c['mean']:+.2f} [{c['min']:+.2f}, {c['max']:+.2f}] ({len(c['seeds'])} seeds)"
+                )
+        lines.append(f"| {name.replace('-', ' vs ')} | " + " | ".join(row) + " |")
+    return [*lines, ""]
+
+
+def markdown(
+    table: dict[str, Any], reference: dict[str, Any] | None, gaps: dict[str, Any] | None = None
+) -> str:
     """The main table, the BFCL and API-Bank breakdowns, and ToolRL's published rows."""
     arms = [a for a in ARM_ORDER if a in table]
 
@@ -150,6 +247,7 @@ def markdown(table: dict[str, Any], reference: dict[str, Any] | None) -> str:
         *block("Main table", MAIN_COLS),
         *block("BFCL v4 single-turn summaries (BFCL's Non-Live AST, Live, Relevance)", BFCL_COLS),
         *block("API-Bank (ToolRL data and strict scoring)", API_COLS),
+        *(gap_markdown(gaps) if gaps else []),
     ]
     if reference:
         bcols, acols = reference["columns"]["bfcl"], reference["columns"]["apibank"]
@@ -181,13 +279,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("results"))
     args = parser.parse_args(argv)
-    table = aggregate(collect(args.results))
+    runs = collect(args.results)
+    table = aggregate(runs)
+    gaps = gap_table(runs)
     ref_path = args.results / "reference" / "toolrl_published.json"
     reference = json.loads(ref_path.read_text()) if ref_path.exists() else None
     out = args.results / "summary"
     out.mkdir(parents=True, exist_ok=True)
     (out / "table.json").write_text(json.dumps(table, indent=2) + "\n")
-    (out / "table.md").write_text(markdown(table, reference) + "\n")
+    (out / "seed_gaps.json").write_text(json.dumps(gaps, indent=2) + "\n")
+    (out / "table.md").write_text(markdown(table, reference, gaps) + "\n")
     seeds = {a: max(c["n"] for c in cells.values()) for a, cells in table.items()}
     print(f"wrote {out / 'table.md'} (seeds per arm: {seeds})")
     return 0

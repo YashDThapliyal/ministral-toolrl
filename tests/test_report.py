@@ -67,3 +67,18 @@ def test_diagnostics_reproduce_reported_numbers(results: Path) -> None:
     assert report["apibank"]["gaps"]["correct"]["sft_grpo-sft"]["gap"] == pytest.approx(-5.03)
     assert report["bfcl"]["gaps"]["all_pooled"]["acc"]["sft_grpo"] == 80.8
     assert (results / "analysis" / "grpo_training_diagnostics.png").exists()
+
+
+def test_seed_gaps_match_seeds_and_compare_base_at_seed_0() -> None:
+    runs = {
+        "base": {0: {"x": 60.0}},
+        "sft": {0: {"x": 70.0}, 1: {"x": 72.0}, 2: {"x": 71.0}},
+        "sft_grpo": {0: {"x": 68.0}, 1: {"x": 75.0}},
+    }
+    g = aggregate.seed_gaps(runs, "sft_grpo", "sft", "x")
+    assert g["seeds"] == [0, 1] and g["per_seed"] == [-2.0, 3.0] and g["mean"] == 0.5
+    b = aggregate.seed_gaps(runs, "sft", "base", "x")
+    assert b["per_seed"] == [10.0, 12.0, 11.0] and b["std"] == 1.0
+    assert aggregate.seed_gaps(runs, "grpo", "base", "x") is None
+    md = "\n".join(aggregate.gap_markdown({"sft_grpo-sft": {"local_exact_match": g}}))
+    assert "+0.50 [-2.00, +3.00] (2 seeds)" in md and "TBD" in md

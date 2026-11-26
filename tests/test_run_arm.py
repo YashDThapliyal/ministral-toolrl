@@ -247,3 +247,18 @@ def test_model_card_uses_result_files_and_is_uploaded_as_readme(tmp_path: Path) 
     assert "seed 3" in text and "Steps: 819" in text
     (run / "MODEL_CARD.md").write_text(text)
     assert (run / "MODEL_CARD.md", "README.md") in upload_hf.upload_plan(run)
+
+
+def test_qwen_repo_ids_and_run_arm_accepts_qwen_arms(tmp_path: Path) -> None:
+    assert upload_hf.repo_id("qwen_sft_seed0", prefix="", user="me") == (
+        "me/qwen2.5-3b-toolrl-sft-seed0"
+    )
+    assert upload_hf.repo_id("qwen_grpo_filtered_seed0", prefix="o", user="me") == (
+        "o/qwen2.5-3b-toolrl-grpo-filtered-seed0"
+    )
+    filtered = ROOT / "data" / "processed" / "train_filtered_qwen.jsonl"
+    if filtered.exists():
+        pytest.skip("Qwen filtered data exists in this checkout")
+    log = write_log(tmp_path / "c.csv", [])
+    out = run_arm("qwen_grpo_filtered", "0", env={"COST_LOG": str(log), "MAX_USD": "1000"})
+    assert out.returncode == 2 and "train_filtered_qwen.jsonl" in out.stderr

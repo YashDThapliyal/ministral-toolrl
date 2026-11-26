@@ -41,7 +41,7 @@ SUMMARY_PREFIX = "BFCL_SUMMARY "
 
 
 def vllm_command(cfg: dict[str, Any], adapter: str | None, port: int) -> list[str]:
-    """`vllm serve` command for the configured model (Mistral tool parser, optional LoRA)."""
+    """`vllm serve` command for the configured model (config tool parser, optional LoRA)."""
     cmd = [
         "vllm",
         "serve",
@@ -56,9 +56,7 @@ def vllm_command(cfg: dict[str, Any], adapter: str | None, port: int) -> list[st
         str(cfg.get("eval_max_model_len", 8192)),
         "--enable-auto-tool-choice",
         "--tool-call-parser",
-        "mistral",
-        "--tokenizer-mode",
-        "mistral",
+        cfg.get("vllm_tool_parser", "mistral"),
         # HF-format checkpoint, not Mistral's consolidated.safetensors (see VLLM_HF_FORMAT).
         "--load-format",
         "hf",
@@ -72,7 +70,11 @@ def vllm_command(cfg: dict[str, Any], adapter: str | None, port: int) -> list[st
     if cfg.get("model_revision"):
         cmd += ["--revision", cfg["model_revision"]]
     if cfg.get("model_class") == "Mistral3ForConditionalGeneration":
+        cmd += ["--tokenizer-mode", "mistral"]
         cmd += ["--limit-mm-per-prompt", json.dumps({"image": 0})]
+    if cfg.get("vllm_generation_config"):
+        # "vllm" ignores the model repo's sampling defaults (Qwen ships repetition_penalty 1.05).
+        cmd += ["--generation-config", cfg["vllm_generation_config"]]
     if adapter:
         rank = lora_rank_for(adapter, cfg)
         cmd += [

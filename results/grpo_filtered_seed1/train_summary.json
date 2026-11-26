@@ -1,0 +1,10 @@
+{
+  "arm": "grpo_filtered",
+  "seed": 1,
+  "reward": "fine_grained",
+  "train_prompts": 1478,
+  "lora_targets": 182,
+  "init_adapter": null,
+  "global_steps": 369,
+  "wall_clock_s": 3554.9762666225433
+}

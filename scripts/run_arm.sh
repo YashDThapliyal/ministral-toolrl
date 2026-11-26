@@ -4,6 +4,7 @@
 #   bash scripts/run_arm.sh <arm> <seed>
 # Arms: base (evals only), sft, grpo, sft_grpo (needs results/sft_seed<N>/adapter), grpo_binary,
 #       grpo_filtered (needs data/processed/train_filtered.jsonl from src.train.score_prompts),
+#       qwen_base, qwen_sft, qwen_grpo, qwen_grpo_filtered (Qwen2.5-3B sanity check, Qwen evals),
 #       dev (tiny proxy model on the Mac CPU, dry: offline W&B, fake BFCL server, no upload).
 # Rerunning the same command resumes: a finished training is skipped, an interrupted one
 # continues from its latest checkpoint, and evals whose results exist are skipped.
@@ -14,7 +15,7 @@ cd "$(dirname "$0")/.."
 # shellcheck source=scripts/runpod_env.sh
 . scripts/runpod_env.sh
 
-usage() { echo "usage: bash scripts/run_arm.sh <base|sft|grpo|sft_grpo|grpo_binary|grpo_filtered|dev> <seed>" >&2; exit 2; }
+usage() { echo "usage: bash scripts/run_arm.sh <base|sft|grpo|sft_grpo|grpo_binary|grpo_filtered|qwen_base|qwen_sft|qwen_grpo|qwen_grpo_filtered|dev> <seed>" >&2; exit 2; }
 [ $# -eq 2 ] || usage
 ARM="$1" SEED="$2"
 [[ "$SEED" =~ ^(0|[1-9][0-9]*)$ ]] || usage  # no leading zeros: run names must match the seed
@@ -22,6 +23,9 @@ case "$ARM" in
   base) CONFIG=configs/base.yaml TRAINER=none ;;
   sft) CONFIG=configs/sft.yaml TRAINER=sft ;;
   grpo | sft_grpo | grpo_binary | grpo_filtered) CONFIG="configs/$ARM.yaml" TRAINER=grpo ;;
+  qwen_base) CONFIG=configs/qwen_base.yaml TRAINER=none ;;
+  qwen_sft) CONFIG=configs/qwen_sft.yaml TRAINER=sft ;;
+  qwen_grpo | qwen_grpo_filtered) CONFIG="configs/$ARM.yaml" TRAINER=grpo ;;
   dev) CONFIG=configs/dev_tiny.yaml TRAINER=grpo ;;
   *) usage ;;
 esac
@@ -34,6 +38,10 @@ if [ "$ARM" = sft_grpo ] && [ ! -f "results/sft_seed${SEED}/adapter/adapter_conf
 fi
 if [ "$ARM" = grpo_filtered ] && [ ! -s data/processed/train_filtered.jsonl ]; then
   echo "ERROR: grpo_filtered needs data/processed/train_filtered.jsonl (src.train.score_prompts filter)" >&2
+  exit 2
+fi
+if [ "$ARM" = qwen_grpo_filtered ] && [ ! -s data/processed/train_filtered_qwen.jsonl ]; then
+  echo "ERROR: qwen_grpo_filtered needs data/processed/train_filtered_qwen.jsonl" >&2
   exit 2
 fi
 
@@ -63,6 +71,7 @@ if [ "$ARM" = dev ]; then
   COST_FILE="$OUT/cost_log_dry.csv"
 else
   EVAL_CONFIG=configs/base.yaml BACKEND=vllm SERVER=vllm MAX_NEW=512
+  [[ "$ARM" == qwen_* ]] && EVAL_CONFIG=configs/qwen_base.yaml
   TRAIN_EXTRA=() EVAL_EXTRA=() UPLOAD_EXTRA=()
   COST_FILE="${COST_LOG:-results/cost_log.csv}"
 fi

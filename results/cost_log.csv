@@ -4,3 +4,11 @@ start_utc,end_utc,phase,job,arm,seed,pod_id,gpu_type,usd_per_hour,gpu_hours,usd,
 2026-11-25T11:39:10Z,2026-11-25T16:06:56Z,07,tier2_3,sft+sft_grpo,0,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,4.463,9.77,"sft train (27m) and evals, sft_grpo train (2h37m) and evals"
 2026-11-25T16:06:56Z,2026-11-25T16:12:27Z,07,pod_overhead,,,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,2.19,0.092,0.20,"copy results back, checksum verify, stop pod. Session check: pod uptime 35682 s (9.912 h); RunPod balance 25.00 to 3.21 (21.79 spent incl. disk 0.17)"
 2026-11-25T16:12:27Z,2026-11-25T19:05:00Z,07,pod_disk,,,4wz4pj7gpmbf8g,NVIDIA A100-SXM4-80GB,,,0.25,"volume disk billing not covered by earlier rows, from RunPod balance: 25.00 at session start, 3.04 before terminate, minus 21.71 logged; end time approximate (pod terminated, verified gone by list-pods)"
+2026-11-25T21:03:17Z,2026-11-25T21:12:39Z,08,score_prompts,base,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.156,0.22,"8 samples per training prompt, exit 0"
+2026-11-25T21:12:41Z,2026-11-25T22:31:36Z,08,run_arm,grpo_filtered,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,1.315,1.83,failed: none
+2026-11-25T22:31:37Z,2026-11-25T23:12:45Z,08,run_arm,sft,1,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.686,0.95,failed: none
+2026-11-25T23:12:45Z,2026-11-25T23:53:39Z,08,run_arm,sft,2,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.682,0.95,failed: none
+2026-11-25T23:53:39Z,2026-11-26T02:23:22Z,08,run_arm,sft_grpo,1,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,2.495,3.47,failed: none
+2026-11-26T02:23:23Z,2026-11-26T04:51:45Z,08,run_arm,sft_grpo,2,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,2.473,3.44,failed: none
+2026-11-26T04:51:46Z,2026-11-26T06:06:56Z,08,run_arm,grpo_filtered,1,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,1.253,1.74,failed: none
+2026-11-26T06:06:57Z,2026-11-26T07:22:30Z,08,run_arm,grpo_filtered,2,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,1.259,1.75,failed: none
