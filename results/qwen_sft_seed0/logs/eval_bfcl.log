@@ -1,0 +1,2 @@
+{"mean_category_accuracy": 0.6770613353567859, "pooled_accuracy": 0.6811315572644878, "n_items": 3641}
+wrote /workspace/ministral-toolrl/results/qwen_sft_seed0/bfcl.json

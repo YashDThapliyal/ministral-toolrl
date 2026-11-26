@@ -1,0 +1,10 @@
+{
+  "arm": "qwen_grpo_filtered",
+  "seed": 0,
+  "reward": "fine_grained",
+  "train_prompts": 780,
+  "lora_targets": 252,
+  "init_adapter": null,
+  "global_steps": 195,
+  "wall_clock_s": 2018.5366787910461
+}

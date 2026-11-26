@@ -241,6 +241,64 @@ The three seeds change several seed-0 readings:
 - **SFT then GRPO consistently abstains more, but its API-Bank cost does not replicate.** BFCL irrelevance rises over the matching SFT seed in all three seeds (+4.7 to +7.6). The seed-0 API-Bank drop (-5.0) did not repeat (+0.7, -0.2), so the mean cost is -1.5. Calls on the 16 live_relevance items are unstable: 75.0, 100.0 and 68.75.
 - **Seed spread is as large as many single-seed gaps.** BFCL pooled moves by up to 3.4 points between seeds of the same arm (`sft_grpo`: 77.40 to 80.80), and API-Bank by up to 6.0 (`sft_grpo`). Seed-0 conclusions in sections 1 to 5 that rest on gaps of a few points should be read with that in mind.
 
+## 7. Qwen sanity check (Qwen2.5-3B-Instruct, all single-seed)
+
+**Question.** ToolRL reports that cold-start GRPO beats SFT, including on Qwen2.5-3B-Instruct. Does our pipeline reproduce that ordering on the model they used? If it does, "SFT beats GRPO on Ministral" would be a difference between model families. If it does not, the result more likely comes from our setup.
+
+**Setup.** Only the model changes (`configs/qwen_*.yaml`, DECISIONS [08]). Same data, reward, LoRA, hyperparameters, step counts and evals, one seed each. The unavoidable differences are the tool-call format (Qwen's `<tool_call>` blocks, parsed by the same rules), the chat template, the BFCL tool parser (`hermes`), and greedy decoding enforced on the BFCL server.
+
+**Results.** Accuracy in percent, all single-seed. ToolRL's numbers are from arXiv 2504.13958v1. Their BFCL is V3 (prompt-based handler, Overall includes multi-turn), so only the category columns are loosely comparable.
+
+| Model and arm | Seeds | API-Bank | BFCL pooled | BFCL Non-Live AST | BFCL Live | BFCL Relevance | BFCL Irrelevance |
+|---|---|---|---|---|---|---|---|
+| **Qwen2.5-3B, this pipeline** | | | | | | | |
+| base | 1 | 61.47 | 72.86 | 78.98 | 69.58 | 87.50 | 65.66 |
+| SFT | 1 | **68.34** | 68.11 | 66.12 | 63.43 | 87.50 | 72.42 |
+| GRPO (cold start) | 1 | 53.43 | **78.93** | 81.46 | 68.99 | 68.75 | **85.59** |
+| GRPO, filtered prompts | 1 | 64.66 | 77.84 | 80.67 | 70.17 | 75.00 | 80.52 |
+| **Qwen2.5-3B, ToolRL published** | | | (V3 Overall) | | | | |
+| Raw | – | 51.59 | 33.04 | 42.52 | 53.96 | 64.71 | 56.01 |
+| SFT4k | – | 50.92 | 41.97 | 62.85 | 59.17 | 77.78 | 75.12 |
+| SFT400+GRPO | – | 62.48 | 46.42 | 76.21 | 64.15 | 88.89 | 71.76 |
+| GRPO cold start | – | **67.00** | **52.98** | 81.58 | 73.78 | 88.24 | 84.85 |
+| **Ministral 3 3B, this pipeline** | | | | | | | |
+| base | 1 | 61.98 | 76.22 | 82.48 | 70.54 | 93.75 | 73.75 |
+| SFT | 3 | 72.36 ± 0.60 | 78.91 ± 1.14 | 89.28 | 75.94 | 93.75 | 71.14 |
+| GRPO (cold start) | 1 | 58.29 | 76.49 | 87.48 | 67.65 | 100.00 | 74.20 |
+| GRPO, filtered prompts | 3 | 63.21 ± 1.84 | 78.96 ± 1.31 | 86.89 | 73.13 | 91.67 | 76.28 |
+
+BFCL "Irrelevance" for this pipeline is pooled over `irrelevance` and `live_irrelevance` (1,124 items). Qwen local val exact match: base 67.49, SFT 80.99, GRPO 77.13, filtered GRPO 73.83.
+
+Paired bootstrap gaps for Qwen (points, 95% CI over items, single-seed models). "BFCL other" is every BFCL category except the two irrelevance categories:
+
+| Comparison | API-Bank | BFCL pooled | BFCL irrelevance | BFCL other |
+|---|---|---|---|---|
+| SFT - base | +6.9 [3.5, 10.4] | -4.8 [-6.2, -3.2] | +6.8 [4.4, 9.1] | -9.9 [-11.7, -8.0] |
+| GRPO - base | -8.0 [-11.2, -4.7] | +6.1 [4.8, 7.4] | +19.9 [17.5, 22.4] | -0.1 [-1.5, 1.3] |
+| GRPO - SFT | -14.9 [-18.4, -11.4] | +10.8 [9.5, 12.2] | +13.2 [11.0, 15.4] | +9.8 [8.1, 11.5] |
+| filtered GRPO - base | +3.2 [0.8, 5.5] | +5.0 [3.9, 6.1] | +14.9 [12.7, 17.1] | +0.6 [-0.6, 1.8] |
+| filtered GRPO - GRPO | +11.2 [8.4, 14.1] | -1.1 [-2.0, -0.2] | -5.1 [-6.6, -3.6] | +0.7 [-0.4, 1.8] |
+
+What drives the Qwen numbers:
+
+1. **Qwen GRPO's BFCL gain is abstention, and so is its API-Bank loss.** BFCL irrelevance rises by 19.9 points while every other category together is flat (-0.1). On the 16 live_relevance items it falls from 87.50 to 68.75. On API-Bank, where every item needs one call, `no_call` errors go from 0 (base) to 65. Its two most common refusals (26 items) begin "I need more information to proceed". Level 3 falls from 38.17 to 17.56.
+2. **Qwen SFT's BFCL drop is value typing.** BFCL type errors rise from 35 (base) to 222 (SFT): arrays and numbers emitted as strings, e.g. `"interval": "[1, 3]"`. The SFT targets render correctly in Qwen's template (checked), but 1,361 of 8,460 argument values in them (16%) are numbers written as strings. Qwen picks this up; Ministral's SFT does not (no type-error rise on BFCL). Outside the irrelevance categories, Qwen SFT is 9.9 points below base. On API-Bank, SFT is the best Qwen arm (+6.9).
+3. **Filtering helps Qwen the same way it helped Ministral.**
+   - With base Qwen, only 780 of 3,276 prompts are mixed (`results/prompt_scores_qwen_base/`): 1,584 always pass, 912 never pass, and 2,065 (63%) give zero reward spread. Ministral had 1,478 mixed prompts.
+   - Filtered GRPO trains 195 steps.
+   - On API-Bank it recovers 11.2 points over plain GRPO and beats base by 3.2.
+   - It keeps most of the BFCL gain (+5.0 over base) with less abstention (irrelevance +14.9 instead of +19.9, relevance 75.00 instead of 68.75).
+4. **Base Qwen is much stronger in this pipeline than in ToolRL's.** API-Bank: 61.47 here vs ToolRL's raw 51.59. BFCL Non-Live AST: 78.98 here vs 42.52. ToolRL prompts the model with its own tag format. This pipeline uses each model's native tool-calling template, which the instruct model already knows, so part of the gain ToolRL measures from raw to trained is likely format learning that is not available to gain here.
+
+**Conclusion (plain language, single-seed).**
+- **The pipeline does not reproduce ToolRL's headline result on Qwen2.5-3B.** On API-Bank, the benchmark where our data and scorer match ToolRL's, Qwen shows the same ordering as Ministral: SFT (68.34) above base (61.47) above plain cold-start GRPO (53.43). ToolRL reports the reverse: GRPO cold start 67.00, above SFT4k 50.92 and Raw 51.59. On BFCL, cold-start GRPO does beat SFT for Qwen, as ToolRL found, but almost all of that comes from refusing irrelevant requests, and Qwen SFT is hurt by value typing.
+- **So "SFT beats cold-start GRPO on Ministral" is not evidence of a model-family difference.** Qwen and Ministral behave alike in this pipeline. The gap to ToolRL is more likely in the setup. The main candidates:
+  1. The training recipe: LoRA for one epoch at lr 1e-5 here, against ToolRL's full-parameter training for 15 epochs at lr 1e-6 with 512-prompt batches.
+  2. Native-format prompting, which makes the base model much stronger and leaves less to learn.
+  3. Group-level learning signal: 63% of Qwen's prompts and 38% of Ministral's give the base model no reward variance.
+  4. A reward that pays +4 for any text answer on no-call items, which both models learn to exploit as abstention.
+- **One seed per Qwen arm.** Ministral's seeds moved API-Bank by up to 6 points within an arm, so single-seed Qwen gaps under about 6 points should not be relied on. The API-Bank ordering here (SFT 15 points above GRPO) is larger than that.
+
 ## Recommendation: modified GRPO before more seeds
 
 *Status: option B was run as `grpo_filtered` (section 5). The seeds in options B and C are queued in the same pod session (`scripts/queue_filtered.sh`). The measured run cost was $1.83 for `grpo_filtered` seed 0 (1.315 GPU hours at $1.39/hr) and $0.22 for scoring.*

@@ -1,0 +1,29 @@
+{
+  "n_prompts": 3276,
+  "k": 8,
+  "passes_histogram": {
+    "0": 912,
+    "1": 116,
+    "2": 83,
+    "3": 66,
+    "4": 61,
+    "5": 70,
+    "6": 95,
+    "7": 289,
+    "8": 1584
+  },
+  "all_pass": 1584,
+  "all_fail": 912,
+  "mixed": 780,
+  "zero_reward_std": 2065,
+  "mean_pass_rate": 0.6234,
+  "config": "configs/qwen_grpo.yaml",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": null,
+  "backend": "vllm",
+  "temperature": 1.0,
+  "max_completion_length": 512,
+  "train_data": "data/processed/train.jsonl",
+  "wall_clock_s": 353.0
+}

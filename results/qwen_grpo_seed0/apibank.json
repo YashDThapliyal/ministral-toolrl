@@ -1,0 +1,33 @@
+{
+  "run_name": "qwen_grpo_seed0",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": "results/qwen_grpo_seed0/adapter",
+  "backend": "vllm",
+  "max_new_tokens": 512,
+  "decoding": "greedy",
+  "n_items": 597,
+  "metrics": {
+    "overall_acc": 53.43,
+    "normalized_overall_acc": 59.46,
+    "levels": {
+      "lv1": {
+        "n": 399,
+        "acc": 66.67,
+        "normalized_acc": 68.17
+      },
+      "lv2": {
+        "n": 67,
+        "acc": 44.78,
+        "normalized_acc": 44.78
+      },
+      "lv3": {
+        "n": 131,
+        "acc": 17.56,
+        "normalized_acc": 40.46
+      }
+    },
+    "n": 597,
+    "skipped": []
+  }
+}

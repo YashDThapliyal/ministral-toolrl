@@ -1,0 +1,47 @@
+---
+base_model: Qwen/Qwen2.5-3B-Instruct
+library_name: peft
+license: other
+license_name: qwen-research
+license_link: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE
+tags: [lora, tool-calling, function-calling, grpo, trl]
+---
+
+# Qwen2.5-3B-Instruct tool calling: Qwen2.5-3B SFT, seed 0
+
+LoRA adapter for `Qwen/Qwen2.5-3B-Instruct` (revision `aa8e725`) trained for tool calling on
+ToolRL's training mix (ToolACE, xLAM, Hammer; 3,276 rows). Part of a comparison of SFT
+and GRPO; see the project README and REPORT for all arms.
+
+## Training
+
+- Arm: `qwen_sft`, seed 0.
+- Steps: 410; training prompts or rows: 3276.
+- LoRA rank 32, alpha 64, dropout 0.05, attention and MLP projections, BF16.
+
+## Results (this single training run, greedy decoding, accuracy in %)
+
+| Benchmark | Score |
+|---|---|
+| Local val exact match (363 items) | 80.99 |
+| API-Bank, strict (597 items) | 68.34 |
+| API-Bank, normalized values | 71.02 |
+| BFCL v4 single-turn, pooled (3,641 items) | 68.11 |
+| BFCL Non-Live AST | 66.12 |
+| BFCL Live | 63.43 |
+
+These numbers come from one training seed. Eval files are under `results/` in this repo.
+
+## Use
+
+```python
+from peft import PeftModel
+from transformers import AutoModelForCausalLM
+
+base = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen2.5-3B-Instruct", revision="aa8e725", dtype="bfloat16"
+)
+model = PeftModel.from_pretrained(base, "<this repo>")
+```
+
+Tool calls use the model's native format: `<tool_call>{...}</tool_call>`.

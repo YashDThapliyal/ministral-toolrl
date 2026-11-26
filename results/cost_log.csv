@@ -12,3 +12,10 @@ start_utc,end_utc,phase,job,arm,seed,pod_id,gpu_type,usd_per_hour,gpu_hours,usd,
 2026-11-26T02:23:23Z,2026-11-26T04:51:45Z,08,run_arm,sft_grpo,2,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,2.473,3.44,failed: none
 2026-11-26T04:51:46Z,2026-11-26T06:06:56Z,08,run_arm,grpo_filtered,1,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,1.253,1.74,failed: none
 2026-11-26T06:06:57Z,2026-11-26T07:22:30Z,08,run_arm,grpo_filtered,2,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,1.259,1.75,failed: none
+2026-11-26T07:25:58Z,2026-11-26T07:34:31Z,08,run_arm,qwen_base,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.142,0.20,failed: none
+2026-11-26T07:34:49Z,2026-11-26T08:12:07Z,08,run_arm,qwen_sft,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.622,0.86,failed: upload
+2026-11-26T08:12:34Z,2026-11-26T10:42:57Z,08,run_arm,qwen_grpo,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,2.506,3.48,failed: none
+2026-11-26T10:43:23Z,2026-11-26T10:49:28Z,08,score_prompts,qwen_base,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.101,0.14,"Qwen2.5-3B, 8 samples per training prompt, exit 0"
+2026-11-26T10:50:29Z,2026-11-26T11:33:36Z,08,run_arm,qwen_grpo_filtered,0,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.719,1.00,failed: none
+2026-11-25T20:57:36Z,2026-11-26T11:37:04Z,08,pod_overhead,,,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,1.39,0.249,0.35,"pod session time not covered by job rows (setup, waiting between jobs, copy-back); pod terminated, confirmed by list-pods"
+2026-11-25T20:57:36Z,2026-11-26T11:37:04Z,08,pod_disk,,,ygrj4cl5k7m0nk,NVIDIA A100-SXM4-80GB,,,0.29,"container and volume disk billing not covered by GPU-time rows: RunPod balance 28.04 at pod create, 7.37 after terminate (20.67 spent) minus 20.38 logged"

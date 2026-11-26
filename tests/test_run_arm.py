@@ -262,3 +262,12 @@ def test_qwen_repo_ids_and_run_arm_accepts_qwen_arms(tmp_path: Path) -> None:
     log = write_log(tmp_path / "c.csv", [])
     out = run_arm("qwen_grpo_filtered", "0", env={"COST_LOG": str(log), "MAX_USD": "1000"})
     assert out.returncode == 2 and "train_filtered_qwen.jsonl" in out.stderr
+
+
+def test_model_card_license_metadata() -> None:
+    import model_card
+
+    assert model_card.license_lines("apache-2.0", "m/x") == ["license: apache-2.0"]
+    lines = model_card.license_lines("qwen-research", "Qwen/Qwen2.5-3B-Instruct")
+    assert lines[0] == "license: other" and lines[1] == "license_name: qwen-research"
+    assert lines[2].endswith("Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE")

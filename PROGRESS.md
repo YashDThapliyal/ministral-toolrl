@@ -1,30 +1,28 @@
 # PROGRESS
 
-## Summary (2026-11-25, in progress)
-- **Seed-0 runs are done** for base, sft, grpo and sft_grpo, all single-seed. The old pod `4wz4pj7gpmbf8g` is terminated, confirmed by a list-pods read. Logged spend is $21.96 (`results/cost_log.csv`, including a $0.25 stopped-disk row).
-- **Diagnostics (CPU) are done:** `docs/ANALYSIS.md`. 78% (`grpo`) and 86% (`sft_grpo`) of GRPO groups had zero reward variance. No partial-credit gaming. GRPO's API-Bank losses come from refusing to call. The BFCL gain of `sft_grpo` comes from abstaining more.
-- **Phase 08 draft is committed** (`a5de884`, seed-0 only, every number marked single-seed):
-  - `REPORT.md`, `README.md`
-  - `src/report/{aggregate,plots,diagnostics}.py`
-  - `results/summary/`, ToolRL reference rows in `results/reference/`
-  - Model cards: `scripts/model_card.py`
-- **Running next: the filtered-prompt experiment**, with up to $25 pre-approved and `MAX_USD` 47. Steps:
-  - Score every training prompt with the base model (8 samples).
-  - `grpo_filtered` seed 0, on prompts with pass rate in [0.125, 0.875].
-  - Then, as budget allows: sft and sft_grpo seeds 1 and 2, then grpo_filtered seeds 1 and 2.
-  - One continuous queue: `scripts/queue_filtered.sh`, with the pod-side backstop `scripts/pod_backstop.sh`.
-- **Needs human:** `.env` cannot be edited from this session because the permission settings deny it. Run `sed -i '' -e 's/^MAX_USD=.*/MAX_USD=47/' -e 's/^GPU_USD_PER_HOUR=.*/GPU_USD_PER_HOUR=1.39/' .env` yourself. Pod runs get both values explicitly, so the cap holds either way.
+## Summary (2026-11-26, all GPU work done; no pod is running)
 
-Seed-0 results, single-seed (full tables in `results/summary/table.md`):
+- **Spend:** $42.63 logged in `results/cost_log.csv`, reconciled against the RunPod balance.
+  - First pod: $21.96. Second pod `ygrj4cl5k7m0nk`: $20.67.
+  - RunPod balance left: **$7.37**.
+  - Pod `ygrj4cl5k7m0nk` was terminated at 2026-11-26 11:37 UTC. MCP reads afterwards showed 0 pods, 0 network volumes and 0 endpoints.
+- **Ministral:**
+  - `sft`, `sft_grpo` and `grpo_filtered` have 3 seeds each; `grpo` is single-seed.
+  - SFT is the best and most stable arm: API-Bank 72.36 ± 0.60, BFCL 78.91 ± 1.14.
+  - Filtered-prompt GRPO matches SFT on BFCL (78.96 ± 1.31) but not on API-Bank (63.21 ± 1.84).
+  - GRPO after SFT consistently abstains more (BFCL irrelevance +5.7 over SFT in every seed), with no net gain.
+- **Qwen sanity check (Qwen2.5-3B-Instruct, single-seed, only the model changed):**
+  - All four planned jobs ran (base eval, SFT, plain GRPO, scoring + filtered GRPO).
+  - The pipeline does **not** reproduce ToolRL's headline result. On API-Bank, Qwen gives SFT 68.34 > base 61.47 > cold-start GRPO 53.43, the same ordering as Ministral; ToolRL reports GRPO 67.00 > SFT 50.92.
+  - So "SFT beats GRPO" here comes from the setup (LoRA and one epoch, native-format prompting, zero-variance groups, an abstention-friendly reward), not from Ministral.
+  - Details: `docs/ANALYSIS.md` section 7, `REPORT.md`.
+- **All results are on the Mac:** adapter checksums match the pod for all 12 adapter files (9 Ministral, 3 Qwen). Adapters are in private Hugging Face repos, Ministral and Qwen, with model cards.
+- **Phase 08 is not marked passing yet.** Remaining:
+  - phase-reviewer check of every claim against `results/`,
+  - verify the ToolRL table transcription against the PDF,
+  - public W&B report and release links.
 
-| Arm | Local val exact (363) | API-Bank overall (597) | BFCL pooled (3641) |
-|---|---|---|---|
-| base | 66.9 | 62.0 | 76.2 |
-| grpo | 76.6 | 58.3 | 76.5 |
-| sft | **80.4** | **72.5** | 80.2 |
-| sft_grpo | 79.9 | 67.5 | **80.8** |
-
-## Qwen sanity check: plan and cost estimate (written before any Qwen job starts)
+## Qwen sanity check: plan and cost estimate (written before any Qwen job started; actuals below)
 
 Goal: run the same pipeline (data, reward, LoRA, hyperparameters, steps, evals) on **Qwen2.5-3B-Instruct**. That is a model ToolRL reports: Tables 1 and 2, and the example base model in their `train_grpo.sh`. Only the model changes (DECISIONS [08]).
 
@@ -50,6 +48,19 @@ Goal: run the same pipeline (data, reward, LoRA, hyperparameters, steps, evals) 
 | | Total | about 5.2 | about $7.27 | about $8.71 |
 
 At planning time (2026-11-26 07:05 UTC) the balance was $13.73. About $13.2 is expected when the Ministral queue ends, so all four jobs should fit with about $4.50 left.
+
+Actual Qwen costs (cost log rows, $1.39/hr):
+
+| Job | GPU hours | Cost | Estimate with margin |
+|---|---|---|---|
+| a. base eval | 0.142 | $0.20 | $0.60 |
+| b. SFT seed 0 + evals | 0.622 | $0.86 | $1.15 |
+| c. plain GRPO seed 0 + evals | 2.506 | $3.48 | $4.53 |
+| d1. scoring pass | 0.101 | $0.14 | $0.26 |
+| d2. filtered GRPO seed 0 + evals (780 prompts, 195 steps) | 0.719 | $1.00 | $1.47 |
+| Total Qwen jobs | 4.09 | $5.68 | |
+
+The `qwen_sft` row says "failed: upload". The first Hugging Face upload was rejected because `qwen-research` is not a Hub license identifier. It succeeded after the model card switched to `license: other` with a name and link. Training and evals were not affected.
 
 **Current phase:** 08 (source of truth: `uv run python scripts/mark_phase.py --status`)
 

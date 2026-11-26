@@ -13,6 +13,10 @@ training, so its single evaluation is deterministic (greedy decoding).
 | GRPO (cold start) | 76.58 (1 seed) | 58.29 (1 seed) | 64.66 (1 seed) | 76.49 (1 seed) |
 | SFT then GRPO | 79.80 ± 0.42 (3 seeds) | 70.85 ± 3.07 (3 seeds) | 71.75 ± 3.21 (3 seeds) | 79.22 ± 1.72 (3 seeds) |
 | GRPO cold start, filtered prompts | 77.13 ± 0.55 (3 seeds) | 63.21 ± 1.84 (3 seeds) | 68.34 ± 1.98 (3 seeds) | 78.96 ± 1.31 (3 seeds) |
+| Qwen2.5-3B base (no training) | 67.49 (1 seed) | 61.47 (1 seed) | 68.01 (1 seed) | 72.86 (1 seed) |
+| Qwen2.5-3B SFT | 80.99 (1 seed) | 68.34 (1 seed) | 71.02 (1 seed) | 68.11 (1 seed) |
+| Qwen2.5-3B GRPO (cold start) | 77.13 (1 seed) | 53.43 (1 seed) | 59.46 (1 seed) | 78.93 (1 seed) |
+| Qwen2.5-3B GRPO, filtered prompts | 73.83 (1 seed) | 64.66 (1 seed) | 71.36 (1 seed) | 77.84 (1 seed) |
 
 ### BFCL v4 single-turn summaries (BFCL's Non-Live AST, Live, Relevance)
 
@@ -23,6 +27,10 @@ training, so its single evaluation is deterministic (greedy decoding).
 | GRPO (cold start) | 87.48 (1 seed) | 67.65 (1 seed) | 100.00 (1 seed) | 74.20 (1 seed) |
 | SFT then GRPO | 86.38 ± 2.33 (3 seeds) | 73.87 ± 1.85 (3 seeds) | 81.25 ± 16.54 (3 seeds) | 76.87 ± 3.94 (3 seeds) |
 | GRPO cold start, filtered prompts | 86.89 ± 0.37 (3 seeds) | 73.13 ± 2.35 (3 seeds) | 91.67 ± 3.61 (3 seeds) | 76.28 ± 2.32 (3 seeds) |
+| Qwen2.5-3B base (no training) | 78.98 (1 seed) | 69.58 (1 seed) | 87.50 (1 seed) | 65.66 (1 seed) |
+| Qwen2.5-3B SFT | 66.12 (1 seed) | 63.43 (1 seed) | 87.50 (1 seed) | 72.42 (1 seed) |
+| Qwen2.5-3B GRPO (cold start) | 81.46 (1 seed) | 68.99 (1 seed) | 68.75 (1 seed) | 85.59 (1 seed) |
+| Qwen2.5-3B GRPO, filtered prompts | 80.67 (1 seed) | 70.17 (1 seed) | 75.00 (1 seed) | 80.52 (1 seed) |
 
 ### API-Bank (ToolRL data and strict scoring)
 
@@ -33,6 +41,10 @@ training, so its single evaluation is deterministic (greedy decoding).
 | GRPO (cold start) | 58.29 (1 seed) | 67.42 (1 seed) | 61.19 (1 seed) | 29.01 (1 seed) |
 | SFT then GRPO | 70.85 ± 3.07 (3 seeds) | 75.77 ± 3.54 (3 seeds) | 67.16 ± 3.95 (3 seeds) | 57.76 ± 3.61 (3 seeds) |
 | GRPO cold start, filtered prompts | 63.21 ± 1.84 (3 seeds) | 72.01 ± 0.38 (3 seeds) | 64.18 ± 2.59 (3 seeds) | 35.88 ± 6.06 (3 seeds) |
+| Qwen2.5-3B base (no training) | 61.47 (1 seed) | 69.67 (1 seed) | 58.21 (1 seed) | 38.17 (1 seed) |
+| Qwen2.5-3B SFT | 68.34 (1 seed) | 73.43 (1 seed) | 56.72 (1 seed) | 58.78 (1 seed) |
+| Qwen2.5-3B GRPO (cold start) | 53.43 (1 seed) | 66.67 (1 seed) | 44.78 (1 seed) | 17.56 (1 seed) |
+| Qwen2.5-3B GRPO, filtered prompts | 64.66 (1 seed) | 72.43 (1 seed) | 64.18 (1 seed) | 41.22 (1 seed) |
 
 ### Seed-matched gaps (points)
 

@@ -1,0 +1,50 @@
+{
+  "run_name": "qwen_base_seed0",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": null,
+  "backend": "vllm",
+  "max_new_tokens": 512,
+  "decoding": "greedy",
+  "n_items": 363,
+  "metrics": {
+    "n": 363,
+    "format_rate": 0.9366391184573003,
+    "exact_match_rate": 0.6749311294765841,
+    "mean_reward": 3.1761830842990353,
+    "mean_correctness": 2.2395439658417353,
+    "parse_rate": 0.9669421487603306,
+    "parse_errors": {
+      "malformed_json": 4,
+      "text_before_tool_call": 3,
+      "trailing_text_after_arguments": 4,
+      "truncated": 1
+    },
+    "by_source": {
+      "hammer": {
+        "n": 66,
+        "format_rate": 0.9848484848484849,
+        "exact_match_rate": 0.6818181818181818,
+        "mean_reward": 3.341608391608392,
+        "mean_correctness": 2.356759906759907,
+        "parse_rate": 0.9848484848484849
+      },
+      "toolace": {
+        "n": 165,
+        "format_rate": 0.8909090909090909,
+        "exact_match_rate": 0.6060606060606061,
+        "mean_reward": 2.791979499652774,
+        "mean_correctness": 1.9010704087436827,
+        "parse_rate": 0.9515151515151515
+      },
+      "xlam": {
+        "n": 132,
+        "format_rate": 0.9696969696969697,
+        "exact_match_rate": 0.7575757575757576,
+        "mean_reward": 3.573724911452184,
+        "mean_correctness": 2.604027941755214,
+        "parse_rate": 0.9772727272727273
+      }
+    }
+  }
+}

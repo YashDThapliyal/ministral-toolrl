@@ -1,0 +1,53 @@
+arm: qwen_grpo
+model_id: Qwen/Qwen2.5-3B-Instruct
+model_revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+model_class: AutoModelForCausalLM
+estimated_gpu_hours: 2.75
+fallback_model_id: null
+torch_dtype: bfloat16
+eval_max_model_len: 8192
+seed: 0
+completion_format: qwen_proxy
+train_data: data/processed/train.jsonl
+sft_data: data/processed/sft_train.jsonl
+gradient_checkpointing: true
+bf16: true
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+  exclude_modules:
+  - vision_tower
+  - multi_modal_projector
+reward: fine_grained
+grpo:
+  num_generations: 8
+  temperature: 1.0
+  max_completion_length: 512
+  beta: 0.0
+  learning_rate: 1.0e-05
+  epochs: 1
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  loss_type: dapo
+  scale_rewards: group
+  lr_scheduler_type: constant
+  warmup_ratio: 0.0
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.35
+  vllm_max_model_length: 2560
+  save_steps: 50
+  logging_steps: 1
+  max_steps: -1
+vllm_tool_parser: hermes
+vllm_generation_config: vllm
+model_license: qwen-research

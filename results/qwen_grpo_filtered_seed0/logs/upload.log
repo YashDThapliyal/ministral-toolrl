@@ -1,0 +1,362 @@
+/workspace/ministral-toolrl/.venv/lib/python3.12/site-packages/huggingface_hub/_commit_api.py:351: UserWarning: About to update multiple times the same file in the same commit: 'README.md'. This can cause undesired inconsistencies in your repo.
+  warnings.warn(
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[AProcessing Files (1 / 4)      :   5%|▍         | 11.4MB /  252MB,   ???B/s  
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:   0%|          |  551kB /  240MB            [A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:   0%|          |  551kB /  240MB            [A[A[AProcessing Files (1 / 4)      :   5%|▍         | 12.0MB /  252MB, 1.14MB/s  
+New Data Upload               :   0%|          |  551kB /  134MB, 54.3kB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:   2%|▏         | 5.51MB /  240MB            [A[A[AProcessing Files (1 / 4)      :   7%|▋         | 16.9MB /  252MB, 1.62MB/s  
+New Data Upload               :   4%|▍         | 5.51MB /  134MB,  541kB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:   7%|▋         | 17.1MB /  240MB            [A[A[AProcessing Files (1 / 4)      :  11%|█▏        | 28.5MB /  252MB, 2.73MB/s  
+New Data Upload               :  13%|█▎        | 17.1MB /  134MB, 1.67MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  16%|█▌        | 37.4MB /  240MB            [A[A[AProcessing Files (1 / 4)      :  19%|█▉        | 48.9MB /  252MB, 4.69MB/s  
+New Data Upload               :  19%|█▊        | 37.4MB /  201MB, 3.64MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  25%|██▌       | 60.0MB /  240MB            [A[A[AProcessing Files (1 / 4)      :  28%|██▊       | 71.4MB /  252MB, 6.84MB/s  
+New Data Upload               :  30%|██▉       | 60.0MB /  201MB, 5.80MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  33%|███▎      | 79.2MB /  240MB            [A[A[AProcessing Files (1 / 4)      :  36%|███▌      | 90.7MB /  252MB, 8.65MB/s  
+New Data Upload               :  33%|███▎      | 79.2MB /  240MB, 7.61MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  39%|███▉      | 94.5MB /  240MB            [A[A[AProcessing Files (1 / 4)      :  42%|████▏     |  106MB /  252MB, 10.0MB/s  
+New Data Upload               :  39%|███▉      | 94.5MB /  240MB, 9.01MB/s  [A
+
+
+
+  ...0272.c89521dadbb8.47129.0:   1%|▏         | 6.48kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png:   1%|▏         | 2.87kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  50%|████▉     |  119MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0:   1%|▏         | 6.48kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png:   1%|▏         | 2.87kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      :  52%|█████▏    |  131MB /  252MB, 12.3MB/s  
+New Data Upload               :  50%|████▉     |  119MB /  240MB, 11.3MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  67%|██████▋   |  161MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0:  16%|█▌        | 71.3kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png:  16%|█▌        | 31.6kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      :  69%|██████▊   |  173MB /  252MB, 16.3MB/s  
+New Data Upload               :  67%|██████▋   |  161MB /  240MB, 15.3MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  84%|████████▍ |  201MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0:  56%|█████▋    |  259kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png:  56%|█████▋    |  115kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      :  85%|████████▍ |  213MB /  252MB, 19.9MB/s  
+New Data Upload               :  84%|████████▍ |  201MB /  240MB, 18.9MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors:  97%|█████████▋|  232MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      :  97%|█████████▋|  244MB /  252MB, 22.8MB/s  
+New Data Upload               :  97%|█████████▋|  233MB /  240MB, 21.8MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      : 100%|█████████▉|  252MB /  252MB, 23.2MB/s  
+New Data Upload               : 100%|█████████▉|  240MB /  240MB, 22.3MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[AProcessing Files (1 / 4)      : 100%|█████████▉|  252MB /  252MB, 22.0MB/s  
+New Data Upload               : 100%|█████████▉|  240MB /  240MB, 21.0MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|█████████▉|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|█████████▉|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[AProcessing Files (3 / 4)      : 100%|█████████▉|  252MB /  252MB, 21.5MB/s  
+New Data Upload               : 100%|█████████▉|  240MB /  240MB, 20.6MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[AProcessing Files (3 / 4)      : 100%|█████████▉|  252MB /  252MB, 21.3MB/s  
+New Data Upload               : 100%|█████████▉|  240MB /  240MB, 20.4MB/s  [A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|█████████▉|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|██████████|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[AProcessing Files (4 / 4)      : 100%|██████████|  252MB /  252MB, 20.9MB/s  
+New Data Upload               : 100%|██████████|  240MB /  240MB, 20.0MB/s  [A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|██████████|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[A
+
+
+
+
+
+Validating                    :           |   0%            [A[A[A[A[A[A
+
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            [A[A
+
+
+  ...adapter_model.safetensors: 100%|██████████|  240MB /  240MB            [A[A[A
+
+
+
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            [A[A[A[A
+
+
+
+
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            [A[A[A[A[A
+
+
+
+
+
+Validating                    : ██████████| 100%            [A[A[A[A[A[AProcessing Files (4 / 4)      : 100%|██████████|  252MB /  252MB, 20.5MB/s  
+New Data Upload               : 100%|██████████|  240MB /  240MB, 19.7MB/s  
+Validating                    : ██████████| 100%            
+  ...d0/adapter/tokenizer.json: 100%|██████████| 11.4MB / 11.4MB            
+  ...adapter_model.safetensors: 100%|██████████|  240MB /  240MB            
+  ...0272.c89521dadbb8.47129.0: 100%|██████████|  459kB /  459kB            
+  ...ed_seed0/reward_curve.png: 100%|██████████|  204kB /  204kB            
+uploaded 23 files to YashDT/qwen2.5-3b-toolrl-grpo-filtered-seed0 (private)

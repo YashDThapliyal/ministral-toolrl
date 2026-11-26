@@ -1,0 +1,164 @@
+{
+  "run_name": "qwen_grpo_seed0",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": "results/qwen_grpo_seed0/adapter",
+  "server": "vllm",
+  "bfcl_dir": "results/qwen_grpo_seed0/bfcl/20261126-103642",
+  "bfcl_version": "2026.3.23",
+  "categories": [
+    "single_turn"
+  ],
+  "limit": null,
+  "served_model": "adapter",
+  "scores": {
+    "live_irrelevance": {
+      "accuracy": 0.8552036199095022,
+      "correct_count": 756,
+      "total_count": 884
+    },
+    "live_multiple": {
+      "accuracy": 0.6818613485280152,
+      "correct_count": 718,
+      "total_count": 1053
+    },
+    "live_parallel_multiple": {
+      "accuracy": 0.5,
+      "correct_count": 12,
+      "total_count": 24
+    },
+    "live_parallel": {
+      "accuracy": 0.75,
+      "correct_count": 12,
+      "total_count": 16
+    },
+    "live_relevance": {
+      "accuracy": 0.6875,
+      "correct_count": 11,
+      "total_count": 16
+    },
+    "live_simple": {
+      "accuracy": 0.7364341085271318,
+      "correct_count": 190,
+      "total_count": 258
+    },
+    "irrelevance": {
+      "accuracy": 0.8583333333333333,
+      "correct_count": 206,
+      "total_count": 240
+    },
+    "multiple": {
+      "accuracy": 0.91,
+      "correct_count": 182,
+      "total_count": 200
+    },
+    "parallel_multiple": {
+      "accuracy": 0.85,
+      "correct_count": 170,
+      "total_count": 200
+    },
+    "parallel": {
+      "accuracy": 0.815,
+      "correct_count": 163,
+      "total_count": 200
+    },
+    "simple_java": {
+      "accuracy": 0.59,
+      "correct_count": 59,
+      "total_count": 100
+    },
+    "simple_javascript": {
+      "accuracy": 0.54,
+      "correct_count": 27,
+      "total_count": 50
+    },
+    "simple_python": {
+      "accuracy": 0.92,
+      "correct_count": 368,
+      "total_count": 400
+    }
+  },
+  "bfcl_tables": {
+    "non_live": {
+      "Non-Live Overall Acc": "81.46%",
+      "AST Summary": "81.46%",
+      "Simple AST": "68.33%",
+      "Python Simple AST": "92.00%",
+      "Java Simple AST": "59.00%",
+      "JavaScript Simple AST": "54.00%",
+      "Multiple AST": "91.00%",
+      "Parallel AST": "81.50%",
+      "Parallel Multiple AST": "85.00%",
+      "Irrelevance Detection": "85.83%"
+    },
+    "live": {
+      "Live Overall Acc": "68.99%",
+      "AST Summary": "68.99%",
+      "Python Simple AST": "73.64%",
+      "Python Multiple AST": "68.19%",
+      "Python Parallel AST": "75.00%",
+      "Python Parallel Multiple AST": "50.00%",
+      "Irrelevance Detection": "85.52%",
+      "Relevance Detection": "68.75%"
+    }
+  },
+  "inference_errors": {
+    "live_irrelevance": {
+      "generated": 884,
+      "inference_errors": 0
+    },
+    "live_multiple": {
+      "generated": 1053,
+      "inference_errors": 0
+    },
+    "live_parallel_multiple": {
+      "generated": 24,
+      "inference_errors": 0
+    },
+    "live_parallel": {
+      "generated": 16,
+      "inference_errors": 0
+    },
+    "live_relevance": {
+      "generated": 16,
+      "inference_errors": 0
+    },
+    "live_simple": {
+      "generated": 258,
+      "inference_errors": 0
+    },
+    "irrelevance": {
+      "generated": 240,
+      "inference_errors": 0
+    },
+    "multiple": {
+      "generated": 200,
+      "inference_errors": 0
+    },
+    "parallel_multiple": {
+      "generated": 200,
+      "inference_errors": 0
+    },
+    "parallel": {
+      "generated": 200,
+      "inference_errors": 0
+    },
+    "simple_java": {
+      "generated": 100,
+      "inference_errors": 0
+    },
+    "simple_javascript": {
+      "generated": 50,
+      "inference_errors": 0
+    },
+    "simple_python": {
+      "generated": 400,
+      "inference_errors": 0
+    }
+  },
+  "overall": {
+    "mean_category_accuracy": 0.7457178777152293,
+    "pooled_accuracy": 0.7893435869266685,
+    "n_items": 3641
+  }
+}

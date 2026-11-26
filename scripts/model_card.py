@@ -44,6 +44,21 @@ def fmt(metrics: dict[str, float], key: str) -> str:
     return f"{metrics[key]:.2f}" if key in metrics else "TBD"
 
 
+HUB_LICENSES = {"apache-2.0", "mit", "llama3.2", "cc-by-4.0", "cc-by-nc-4.0"}
+
+
+def license_lines(license_: str, model: str) -> list[str]:
+    """Model-card license metadata. The Hub accepts its own identifiers; any other license
+    (Qwen's `qwen-research`) is `other` with a name and a link to the base model's LICENSE."""
+    if license_ in HUB_LICENSES:
+        return [f"license: {license_}"]
+    return [
+        "license: other",
+        f"license_name: {license_}",
+        f"license_link: https://huggingface.co/{model}/blob/main/LICENSE",
+    ]
+
+
 def card(run_dir: Path) -> str:
     """Model card markdown for one run directory."""
     m = RUN_RE.match(run_dir.name)
@@ -69,7 +84,7 @@ def card(run_dir: Path) -> str:
         "---",
         f"base_model: {model}",
         "library_name: peft",
-        f"license: {license_}",
+        *license_lines(license_, model),
         "tags: [lora, tool-calling, function-calling, grpo, trl]",
         "---",
         "",

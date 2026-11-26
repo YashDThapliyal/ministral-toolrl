@@ -2,24 +2,33 @@
 
 This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, to make better tool calls. It compares supervised fine-tuning (SFT) with reinforcement learning from a verifiable reward (GRPO, following ToolRL, Qian et al., 2025). All three methods are trained with LoRA on ToolRL's training data and evaluated on BFCL v4 (single-turn), API-Bank and a held-out validation split.
 
-**Status: seed-0 results (single-seed).** Seeds 1 and 2 are in progress. Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
+**Status: complete for this budget.**
+- Ministral arms `sft`, `sft_grpo` and `grpo_filtered`: 3 seeds each.
+- `grpo` (all prompts) and the Qwen sanity check: single-seed.
 
-## Results (single-seed, accuracy in %)
+Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
-| Arm | Local val exact match | API-Bank | BFCL v4 single-turn (pooled, 3,641 items) |
-|---|---|---|---|
-| Base (no training) | 66.94 | 61.98 | 76.22 |
-| SFT | **80.44** | **72.53** | 80.20 |
-| GRPO (cold start) | 76.58 | 58.29 | 76.49 |
-| SFT then GRPO | 79.89 | 67.50 | **80.80** |
-| GRPO cold start, filtered prompts | 76.58 | 64.66 | 79.73 |
+## Results (accuracy in %; mean ± std over seeds where there are 3)
 
-- **SFT is the strongest single arm.**
-- **Cold-start GRPO** improves the in-distribution validation set but not the benchmarks. Trained only on prompts the base model sometimes solves (`grpo_filtered`), it beats base on both benchmarks and matches SFT on BFCL, but stays below SFT on API-Bank.
-- **GRPO after SFT** mostly makes the model abstain more often. That helps BFCL's irrelevance categories and hurts API-Bank.
-- **Most GRPO groups carried no learning signal:** 78% to 86% of groups had zero reward variance.
+| Model | Arm | Seeds | Local val exact match | API-Bank | BFCL v4 single-turn (pooled, 3,641 items) |
+|---|---|---|---|---|---|
+| Ministral 3 3B | Base (no training) | – | 66.94 | 61.98 | 76.22 |
+| Ministral 3 3B | SFT | 3 | **81.18 ± 1.27** | **72.36 ± 0.60** | 78.91 ± 1.14 |
+| Ministral 3 3B | GRPO (cold start) | 1 | 76.58 | 58.29 | 76.49 |
+| Ministral 3 3B | GRPO, filtered prompts | 3 | 77.13 ± 0.55 | 63.21 ± 1.84 | 78.96 ± 1.31 |
+| Ministral 3 3B | SFT then GRPO | 3 | 79.80 ± 0.42 | 70.85 ± 3.07 | **79.22 ± 1.72** |
+| Qwen2.5-3B | Base | – | 67.49 | 61.47 | 72.86 |
+| Qwen2.5-3B | SFT | 1 | 80.99 | 68.34 | 68.11 |
+| Qwen2.5-3B | GRPO (cold start) | 1 | 77.13 | 53.43 | 78.93 |
+| Qwen2.5-3B | GRPO, filtered prompts | 1 | 73.83 | 64.66 | 77.84 |
 
-The full tables are in `results/summary/table.md`, including BFCL's own summary columns and ToolRL's published 3B rows with their citation.
+- **SFT is the strongest and most stable method on Ministral.**
+- **Plain cold-start GRPO did not transfer.** 78% to 86% of its prompt groups had zero reward variance, so they gave no gradient.
+- **Filtered prompts make GRPO transfer to BFCL, not to API-Bank.** Training only on prompts the base model sometimes solves (`grpo_filtered`) matches SFT on BFCL over 3 seeds, but stays about 9 points below it on API-Bank.
+- **GRPO after SFT consistently increases abstention**, with no net BFCL gain.
+- **The Qwen sanity check rules out a model-family explanation.** Qwen2.5-3B, a model ToolRL reports, shows the same API-Bank ordering as Ministral (SFT > base > cold-start GRPO), the reverse of ToolRL's published result. So "SFT beats GRPO" here is a property of this pipeline and training recipe, not of Ministral. On BFCL, Qwen's GRPO gain is almost entirely abstention.
+
+Full tables are in `results/summary/table.md`. They include BFCL's own summary columns, seed-matched gaps, and ToolRL's published 3B rows with their citation.
 
 ## Reproduce
 
@@ -47,11 +56,13 @@ uv run python -m src.report.diagnostics
 
 ## Cost
 
-The total GPU spend logged in `results/cost_log.csv` is $21.96 for the seed-0 runs, setup and debugging. That covers one A100 SXM 80GB at $2.19/hr for 9.9 hours, plus stopped-pod disk.
+The total GPU spend logged in `results/cost_log.csv` is **$42.63**, reconciled against the RunPod balance:
+- **Phase 06 and the seed-0 runs:** $21.96. One A100 SXM 80GB on Secure Cloud at $2.19/hr for 9.9 hours, plus stopped-pod disk.
+- **Filtered-prompt experiment, seeds 1 and 2, and the Qwen sanity check:** $20.67. One A100 SXM 80GB on Community Cloud at $1.39/hr for 14.7 hours, plus disk.
 
 ## Artifacts
 
-- **Adapters:** one private Hugging Face repo per arm and seed: `ministral-3b-toolrl-<arm>-seed<N>`. They will be made public at release. TBD: public links and model cards.
+- **Adapters:** one private Hugging Face repo per arm and seed, with a model card each: `ministral-3b-toolrl-<arm>-seed<N>` and `qwen2.5-3b-toolrl-<arm>-seed<N>`. The Qwen adapters fall under Qwen's `qwen-research` license. TBD: public links at release.
 - **Training curves:** reward curves are plotted from the saved logs in `results/summary/`. TBD: public W&B report.
 - **Data and evaluation choices:** [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
