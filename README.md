@@ -88,7 +88,7 @@ src/data      download, convert, split, overlap check
 src/reward    parser and reward (format + correctness, binary variant)
 src/train     sft.py, grpo.py, score_prompts.py
 src/eval      local val, API-Bank, BFCL
-src/report    aggregate.py, plots.py, diagnostics.py, summary_metrics.py
+src/report    aggregate.py, plots.py, diagnostics.py, qwen_diagnostics.py, summary_metrics.py, data_stats.py
 configs/      one YAML per arm
 scripts/      run_arm.sh, cost_log.py, upload_hf.py, RunPod setup and queue scripts
 results/      eval outputs, cost log, summary tables and plots (adapters are not committed)
