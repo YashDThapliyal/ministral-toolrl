@@ -6,7 +6,9 @@ This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, 
 - Ministral arms `sft`, `sft_grpo` and `grpo_filtered`: 3 seeds each.
 - `grpo` (all prompts) and the Qwen sanity check: single-seed.
 
-Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
+**In short:** fine-tuning raised Ministral 3 3B's API-Bank accuracy from 62.0% to 72.4%, while GRPO lowered it to 58.3%. In 78% of GRPO's practice groups all eight attempts scored the same, leaving nothing to learn from. Training GRPO only on prompts the model sometimes solved matched fine-tuning on BFCL but not on API-Bank, and Qwen2.5-3B ranked the methods the same way in this pipeline.
+
+Blog post: [Why Fine-Tuning Beat RL at Teaching Ministral 3B to Call Tools](https://yashdthapliyal.com/blog/ministral-toolrl.html). Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
 ## Results (accuracy in %; mean ± sample std over seeds where there are 3)
 
@@ -55,6 +57,7 @@ uv run python -m src.report.diagnostics
 uv run python -m src.report.summary_metrics   # cross-seed error types, multi-call, efficiency
 uv run python -m src.report.qwen_diagnostics # Qwen error types and bootstrap gaps
 uv run python -m src.report.data_stats       # training-data counts (needs data/processed)
+uv run python -m src.report.wandb_curves     # training curves from W&B, by tenth (needs WANDB_API_KEY)
 ```
 
 ## Cost
@@ -88,7 +91,7 @@ src/data      download, convert, split, overlap check
 src/reward    parser and reward (format + correctness, binary variant)
 src/train     sft.py, grpo.py, score_prompts.py
 src/eval      local val, API-Bank, BFCL
-src/report    aggregate.py, plots.py, diagnostics.py, qwen_diagnostics.py, summary_metrics.py, data_stats.py
+src/report    aggregate.py, plots.py, diagnostics.py, qwen_diagnostics.py, summary_metrics.py, data_stats.py, wandb_curves.py
 configs/      one YAML per arm
 scripts/      run_arm.sh, cost_log.py, upload_hf.py, RunPod setup and queue scripts
 results/      eval outputs, cost log, summary tables and plots (adapters are not committed)
