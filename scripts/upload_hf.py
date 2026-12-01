@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from src.common.config import load_env, settings  # noqa: E402
 
 REPO_STEM = "ministral-3b-toolrl"
-SKIP_ADAPTER = {"training_args.bin"}
+SKIP_ADAPTER = {"training_args.bin", "README.md"}  # PEFT boilerplate; MODEL_CARD.md is the README
 RESULT_FILES = (
     "config.yaml",
     "train_summary.json",
@@ -50,6 +50,24 @@ def repo_id(run_name: str, prefix: str, user: str) -> str:
     return f"{prefix or user}/{stem}-{name.replace('_', '-')}"
 
 
+LICENSES_DIR = ROOT / "licenses"
+
+
+def license_files(run_dir: Path) -> list[tuple[Path, str]]:
+    """Files a base-model license requires in every redistributed copy (for example Qwen's
+    agreement and NOTICE), from licenses/<model_license>/, placed at the repo root."""
+    cfg_path = run_dir / "config.yaml"
+    if not cfg_path.is_file():
+        return []
+    import yaml
+
+    license_ = (yaml.safe_load(cfg_path.read_text()) or {}).get("model_license")
+    folder = LICENSES_DIR / str(license_)
+    if not license_ or not folder.is_dir():
+        return []
+    return [(p, p.name) for p in sorted(folder.iterdir()) if p.is_file()]
+
+
 def upload_plan(run_dir: Path) -> list[tuple[Path, str]]:
     """(local file, path in repo) pairs for a run directory."""
     adapter = run_dir / "adapter"
@@ -59,6 +77,7 @@ def upload_plan(run_dir: Path) -> list[tuple[Path, str]]:
     plan = [(p, d) for p, d in plan if p.name not in SKIP_ADAPTER]
     if (run_dir / "MODEL_CARD.md").is_file():
         plan.append((run_dir / "MODEL_CARD.md", "README.md"))
+    plan += license_files(run_dir)
     plan += [(run_dir / n, f"results/{n}") for n in RESULT_FILES if (run_dir / n).is_file()]
     for d in RESULT_DIRS:
         for p in sorted((run_dir / d).rglob("*")) if (run_dir / d).is_dir() else []:

@@ -271,3 +271,65 @@ def test_model_card_license_metadata() -> None:
     lines = model_card.license_lines("qwen-research", "Qwen/Qwen2.5-3B-Instruct")
     assert lines[0] == "license: other" and lines[1] == "license_name: qwen-research"
     assert lines[2].endswith("Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE")
+
+
+def write_qwen_run(run: Path) -> None:
+    """A minimal Qwen run directory whose config snapshot names the qwen-research license."""
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    (run / "config.yaml").write_text(
+        "model_id: Qwen/Qwen2.5-3B-Instruct\nmodel_license: qwen-research\n"
+    )
+
+
+def test_upload_plan_ships_license_and_notice_for_qwen_research(tmp_path: Path) -> None:
+    run = tmp_path / "qwen_sft_seed0"
+    write_qwen_run(run)
+    targets = {dest for _, dest in upload_hf.upload_plan(run)}
+    assert {"LICENSE", "NOTICE"} <= targets
+
+
+def test_upload_plan_adds_no_license_files_for_apache_runs(tmp_path: Path) -> None:
+    run = tmp_path / "sft_seed0"
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    (run / "config.yaml").write_text("model_id: mistralai/x\n")
+    targets = {dest for _, dest in upload_hf.upload_plan(run)}
+    assert not {"LICENSE", "NOTICE"} & targets
+
+
+def test_qwen_license_files_carry_required_text() -> None:
+    notice = (ROOT / "licenses" / "qwen-research" / "NOTICE").read_text()
+    assert "Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT" in notice
+    agreement = (ROOT / "licenses" / "qwen-research" / "LICENSE").read_text()
+    assert "Qwen RESEARCH LICENSE AGREEMENT" in agreement and "Redistribution" in agreement
+
+
+def test_model_card_qwen_license_section(tmp_path: Path) -> None:
+    import model_card
+
+    run = tmp_path / "qwen_sft_seed0"
+    write_qwen_run(run)
+    text = model_card.card(run)
+    assert "Built with Qwen" in text
+    assert "non-commercial" in text.lower()
+    assert "Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT" in text
+
+
+def test_model_card_apache_has_no_qwen_section(tmp_path: Path) -> None:
+    import model_card
+
+    run = tmp_path / "sft_seed0"
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    assert "Built with Qwen" not in model_card.card(run)
+
+
+def test_upload_plan_uses_model_card_not_peft_readme(tmp_path: Path) -> None:
+    run = tmp_path / "sft_seed0"
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    (run / "adapter" / "README.md").write_text("More Information Needed")
+    (run / "MODEL_CARD.md").write_text("card")
+    readmes = [src for src, dest in upload_hf.upload_plan(run) if dest == "README.md"]
+    assert readmes == [run / "MODEL_CARD.md"]

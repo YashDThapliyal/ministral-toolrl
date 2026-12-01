@@ -59,6 +59,27 @@ def license_lines(license_: str, model: str) -> list[str]:
     ]
 
 
+LICENSES_DIR = ROOT / "licenses"
+
+
+def license_section(license_: str) -> list[str]:
+    """Card text a base-model license requires. Qwen's research license asks for "Built with
+    Qwen", its notice line and the non-commercial terms; Apache-2.0 needs nothing extra."""
+    notice = LICENSES_DIR / license_ / "NOTICE"
+    if license_ != "qwen-research" or not notice.exists():
+        return []
+    return [
+        "## License",
+        "",
+        "**Built with Qwen.** " + notice.read_text().splitlines()[0],
+        "",
+        "Use is limited to non-commercial research and evaluation, as the agreement requires.",
+        "This repo carries a copy of the agreement (`LICENSE`) and the attribution notice",
+        "(`NOTICE`).",
+        "",
+    ]
+
+
 def card(run_dir: Path) -> str:
     """Model card markdown for one run directory."""
     m = RUN_RE.match(run_dir.name)
@@ -134,6 +155,7 @@ def card(run_dir: Path) -> str:
             else ": `<tool_call>{...}</tool_call>`."
         ),
         "",
+        *license_section(license_),
     ]
     return "\n".join(lines)
 

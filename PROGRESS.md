@@ -17,9 +17,9 @@
   - So "SFT beats GRPO" here comes from the setup (LoRA and one epoch, native-format prompting, zero-variance groups, an abstention-friendly reward), not from Ministral.
   - Details: `docs/ANALYSIS.md` section 7, `REPORT.md`.
 - **All results are on the Mac:** adapter checksums match the pod for all 12 adapter files (9 Ministral, 3 Qwen). Adapters are in private Hugging Face repos, Ministral and Qwen, with model cards.
-- **Phase 08 passed on 2026-12-01** (phase-reviewer PASS; ToolRL table checked against the v1 PDF). One release step is left, and it needs the human:
-  - make the Hugging Face adapter repos public and fill in their links at `README.md` (Artifacts section, `TBD`),
-  - publish a public W&B report if the pod runs logged to W&B, or drop that line and point to the plots in `results/summary/`.
+- **Phase 08 passed on 2026-12-01** (phase-reviewer PASS; ToolRL table checked against the v1 PDF).
+- **Release (2026-12-01):** all 13 Hugging Face adapter repos are public and linked from the README. Each repo's README is its model card; the 3 Qwen repos carry the Qwen agreement (`LICENSE`), `NOTICE` and a "Built with Qwen" section.
+- **Left for the human:** set the W&B project `ministral-toolrl` to public (project settings, visibility) so the README link works for readers. Optionally add a W&B report and link it.
 
 ## Qwen sanity check: plan and cost estimate (written before any Qwen job started; actuals below)
 

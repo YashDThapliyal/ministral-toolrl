@@ -45,3 +45,11 @@ model = PeftModel.from_pretrained(base, "<this repo>")
 ```
 
 Tool calls use the model's native format: `<tool_call>{...}</tool_call>`.
+
+## License
+
+**Built with Qwen.** Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Use is limited to non-commercial research and evaluation, as the agreement requires.
+This repo carries a copy of the agreement (`LICENSE`) and the attribution notice
+(`NOTICE`).

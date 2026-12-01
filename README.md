@@ -65,8 +65,20 @@ The total GPU spend logged in `results/cost_log.csv` is **$42.63**, reconciled a
 
 ## Artifacts
 
-- **Adapters:** one private Hugging Face repo per arm and seed, with a model card each: `ministral-3b-toolrl-<arm>-seed<N>` and `qwen2.5-3b-toolrl-<arm>-seed<N>`. The Qwen adapters fall under Qwen's `qwen-research` license. TBD: public links at release.
-- **Training curves:** reward curves are plotted from the saved logs in `results/summary/`. TBD: public W&B report.
+- **Adapters:** one public Hugging Face repo per arm and seed. Each has a model card, eval results and training logs.
+  The Ministral adapters are Apache-2.0, like the base model.
+  The Qwen adapters are **Built with Qwen** and fall under the Qwen RESEARCH LICENSE AGREEMENT (non-commercial research and evaluation only). Each Qwen repo carries the agreement and its NOTICE.
+
+  | Model | Arm | Repos |
+  |---|---|---|
+  | Ministral 3 3B | SFT | [seed 0](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-seed0), [seed 1](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-seed1), [seed 2](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-seed2) |
+  | Ministral 3 3B | GRPO (cold start) | [seed 0](https://huggingface.co/YashDT/ministral-3b-toolrl-grpo-seed0) |
+  | Ministral 3 3B | GRPO, filtered prompts | [seed 0](https://huggingface.co/YashDT/ministral-3b-toolrl-grpo-filtered-seed0), [seed 1](https://huggingface.co/YashDT/ministral-3b-toolrl-grpo-filtered-seed1), [seed 2](https://huggingface.co/YashDT/ministral-3b-toolrl-grpo-filtered-seed2) |
+  | Ministral 3 3B | SFT then GRPO | [seed 0](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-grpo-seed0), [seed 1](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-grpo-seed1), [seed 2](https://huggingface.co/YashDT/ministral-3b-toolrl-sft-grpo-seed2) |
+  | Qwen2.5-3B | SFT | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-sft-seed0) |
+  | Qwen2.5-3B | GRPO (cold start) | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-grpo-seed0) |
+  | Qwen2.5-3B | GRPO, filtered prompts | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-grpo-filtered-seed0) |
+- **Training curves:** reward curves are plotted from the saved logs in `results/summary/`. Live training logs for every run are in the [W&B project](https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl), grouped by arm.
 - **Data and evaluation choices:** [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Layout
