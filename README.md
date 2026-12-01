@@ -78,7 +78,7 @@ The total GPU spend logged in `results/cost_log.csv` is **$42.63**, reconciled a
   | Qwen2.5-3B | SFT | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-sft-seed0) |
   | Qwen2.5-3B | GRPO (cold start) | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-grpo-seed0) |
   | Qwen2.5-3B | GRPO, filtered prompts | [seed 0](https://huggingface.co/YashDT/qwen2.5-3b-toolrl-grpo-filtered-seed0) |
-- **Training curves:** reward curves are plotted from the saved logs in `results/summary/`. Live training logs for every run are in the [W&B project](https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl), grouped by arm.
+- **Training curves:** reward curves are plotted from the saved logs in `results/summary/`. Training curves grouped by arm (reward and its parts, zero-variance share, entropy, SFT loss) are in the [W&B report](https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw); every run's full logs are in the [W&B project](https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl).
 - **Data and evaluation choices:** [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Layout
