@@ -19,7 +19,7 @@
 - **All results are on the Mac:** adapter checksums match the pod for all 12 adapter files (9 Ministral, 3 Qwen). Adapters are in private Hugging Face repos, Ministral and Qwen, with model cards.
 - **Phase 08 passed on 2026-12-01** (phase-reviewer PASS; ToolRL table checked against the v1 PDF).
 - **Release (2026-12-01):** all 13 Hugging Face adapter repos are public and linked from the README. Each repo's README is its model card; the 3 Qwen repos carry the Qwen agreement (`LICENSE`), `NOTICE` and a "Built with Qwen" section.
-- **Left for the human:** set the W&B project `ministral-toolrl` to public (project settings, visibility) so the README link works for readers. Optionally add a W&B report and link it.
+- **W&B (2026-12-01):** the project stays private; the report "ministral-toolrl: SFT vs GRPO for tool calling" is shared through a view-only link (README, blog post, project card). The 8 dev and smoke runs were moved to the private project `ministral-toolrl-dev`, because W&B's public run listing kept showing soft-deleted runs. A saved view "ministral-toolrl overview" shows the 13 real runs grouped by arm.
 
 ## Qwen sanity check: plan and cost estimate (written before any Qwen job started; actuals below)
 
