@@ -8,7 +8,7 @@ This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, 
 
 Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
-## Results (accuracy in %; mean ± std over seeds where there are 3)
+## Results (accuracy in %; mean ± sample std over seeds where there are 3)
 
 | Model | Arm | Seeds | Local val exact match | API-Bank | BFCL v4 single-turn (pooled, 3,641 items) |
 |---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALY
 | Qwen2.5-3B | GRPO, filtered prompts | 1 | 73.83 | 64.66 | 77.84 |
 
 - **SFT is the strongest and most stable method on Ministral.**
-- **Plain cold-start GRPO did not transfer.** 78% to 86% of its prompt groups had zero reward variance, so they gave no gradient.
+- **Plain cold-start GRPO did not transfer.** 78% of its prompt groups had zero reward variance (86% for GRPO after SFT), so they gave no gradient.
 - **Filtered prompts make GRPO transfer to BFCL, not to API-Bank.** Training only on prompts the base model sometimes solves (`grpo_filtered`) matches SFT on BFCL over 3 seeds, but stays about 9 points below it on API-Bank.
 - **GRPO after SFT consistently increases abstention**, with no net BFCL gain.
 - **The Qwen sanity check rules out a model-family explanation.** Qwen2.5-3B, a model ToolRL reports, shows the same API-Bank ordering as Ministral (SFT > base > cold-start GRPO), the reverse of ToolRL's published result. So "SFT beats GRPO" here is a property of this pipeline and training recipe, not of Ministral. On BFCL, Qwen's GRPO gain is almost entirely abstention.
@@ -53,13 +53,15 @@ uv run python -m src.report.aggregate
 uv run python -m src.report.plots
 uv run python -m src.report.diagnostics
 uv run python -m src.report.summary_metrics   # cross-seed error types, multi-call, efficiency
+uv run python -m src.report.qwen_diagnostics # Qwen error types and bootstrap gaps
+uv run python -m src.report.data_stats       # training-data counts (needs data/processed)
 ```
 
 ## Cost
 
 The total GPU spend logged in `results/cost_log.csv` is **$42.63**, reconciled against the RunPod balance:
-- **Phase 06 and the seed-0 runs:** $21.96. One A100 SXM 80GB on Secure Cloud at $2.19/hr for 9.9 hours, plus stopped-pod disk.
-- **Filtered-prompt experiment, seeds 1 and 2, and the Qwen sanity check:** $20.67. One A100 SXM 80GB on Community Cloud at $1.39/hr for 14.7 hours, plus disk.
+- **Phase 06 and the seed-0 runs of `base`, `grpo`, `sft` and `sft_grpo`:** $21.96. One A100 SXM 80GB on Secure Cloud at $2.19/hr for 9.9 hours, plus stopped-pod disk.
+- **Filtered-prompt experiment (all 3 seeds), seeds 1 and 2 of `sft` and `sft_grpo`, and the Qwen sanity check:** $20.67. One A100 SXM 80GB on Community Cloud at $1.39/hr for 14.7 hours, plus disk.
 
 ## Artifacts
 

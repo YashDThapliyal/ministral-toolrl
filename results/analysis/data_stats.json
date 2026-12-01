@@ -1,0 +1,12 @@
+{
+  "train_no_call": {
+    "rows": 3276,
+    "no_call": 407,
+    "share": 0.12423687423687424
+  },
+  "sft_numeric_strings": {
+    "values": 8460,
+    "numeric_strings": 1361,
+    "share": 0.16087470449172578
+  }
+}

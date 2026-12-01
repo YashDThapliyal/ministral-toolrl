@@ -187,7 +187,7 @@ This experiment followed from the diagnostics above. It reruns cold-start GRPO w
 | Entropy, first 10% to last 10% | 0.204 to 0.070 | 0.371 to 0.146 |
 | Exact match on training samples, first 10% to last 10% | 0.717 to 0.769 | 0.643 to 0.872 |
 
-The filter roughly halved the zero-variance share at the start. The policy then learned the kept prompts within about a third of the epoch, and the share climbed back above 0.7 by the third tenth of training. Calls per completion rose from 1.57 to between 1.68 and 1.86 in the middle of training, then fell to 1.48 in the last tenth. Correctness reward and exact match again move together (r = 0.78), so there is still no sign of partial-credit gaming.
+The filter cut the zero-variance share in the first tenth of training from 0.59 (plain `grpo`) to 0.34. The policy then learned the kept prompts within about a third of the epoch, and the share climbed back above 0.7 by the third tenth of training. Calls per completion rose from 1.57 to between 1.68 and 1.86 in the middle of training, then fell to 1.48 in the last tenth. Correctness reward and exact match again move together (r = 0.78), so there is still no sign of partial-credit gaming.
 
 ### Evaluation
 

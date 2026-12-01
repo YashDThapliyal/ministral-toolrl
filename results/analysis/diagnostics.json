@@ -2981,6 +2981,103 @@
           "grpo_filtered": 75.71
         }
       },
+      "non_irrelevance_pooled": {
+        "sft-base": {
+          "gap": 5.56,
+          "ci95": [
+            4.09,
+            6.99
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 252,
+          "b_only": 112
+        },
+        "grpo-base": {
+          "gap": 0.2,
+          "ci95": [
+            -1.35,
+            1.71
+          ],
+          "excludes_zero": false,
+          "n": 2517,
+          "a_only": 197,
+          "b_only": 192
+        },
+        "sft_grpo-base": {
+          "gap": 4.33,
+          "ci95": [
+            2.86,
+            5.8
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 238,
+          "b_only": 129
+        },
+        "sft_grpo-sft": {
+          "gap": -1.23,
+          "ci95": [
+            -2.15,
+            -0.32
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 53,
+          "b_only": 84
+        },
+        "grpo-sft": {
+          "gap": -5.36,
+          "ci95": [
+            -6.67,
+            -4.05
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 78,
+          "b_only": 213
+        },
+        "grpo_filtered-base": {
+          "gap": 4.21,
+          "ci95": [
+            2.86,
+            5.52
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 200,
+          "b_only": 94
+        },
+        "grpo_filtered-grpo": {
+          "gap": 4.01,
+          "ci95": [
+            2.78,
+            5.2
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 176,
+          "b_only": 75
+        },
+        "grpo_filtered-sft": {
+          "gap": -1.35,
+          "ci95": [
+            -2.54,
+            -0.16
+          ],
+          "excludes_zero": true,
+          "n": 2517,
+          "a_only": 93,
+          "b_only": 127
+        },
+        "acc": {
+          "base": 77.31,
+          "sft": 82.88,
+          "grpo": 77.51,
+          "sft_grpo": 81.64,
+          "grpo_filtered": 81.53
+        }
+      },
       "all_pooled": {
         "sft-base": {
           "gap": 3.98,

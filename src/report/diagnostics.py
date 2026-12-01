@@ -292,6 +292,7 @@ def bfcl_diagnostics(items: dict[str, dict[str, dict[str, int]]], n_boot: int) -
     groups = {c: [c] for c in cats}
     groups["abstention_pooled"] = [c for c in ABSTENTION if c in cats]
     groups["irrelevance_pooled"] = [c for c in ("irrelevance", "live_irrelevance") if c in cats]
+    groups["non_irrelevance_pooled"] = [c for c in cats if c not in groups["irrelevance_pooled"]]
     groups["all_pooled"] = cats
     for name, members in groups.items():
         keys = [(c, i) for c in members for i in sorted(items["base"][c])]

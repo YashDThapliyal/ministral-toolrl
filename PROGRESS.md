@@ -17,10 +17,9 @@
   - So "SFT beats GRPO" here comes from the setup (LoRA and one epoch, native-format prompting, zero-variance groups, an abstention-friendly reward), not from Ministral.
   - Details: `docs/ANALYSIS.md` section 7, `REPORT.md`.
 - **All results are on the Mac:** adapter checksums match the pod for all 12 adapter files (9 Ministral, 3 Qwen). Adapters are in private Hugging Face repos, Ministral and Qwen, with model cards.
-- **Phase 08 is not marked passing yet.** Remaining:
-  - phase-reviewer check of every claim against `results/`,
-  - verify the ToolRL table transcription against the PDF,
-  - public W&B report and release links.
+- **Phase 08 passed on 2026-12-01** (phase-reviewer PASS; ToolRL table checked against the v1 PDF). One release step is left, and it needs the human:
+  - make the Hugging Face adapter repos public and fill in their links at `README.md` (Artifacts section, `TBD`),
+  - publish a public W&B report if the pod runs logged to W&B, or drop that line and point to the plots in `results/summary/`.
 
 ## Qwen sanity check: plan and cost estimate (written before any Qwen job started; actuals below)
 
@@ -73,7 +72,7 @@ The `qwen_sft` row says "failed: upload". The first Hugging Face upload was reje
 - [x] 05 Training scripts (local dry run)
 - [x] 06 GPU smoke test (RunPod, Claude-run)
 - [x] 07 RunPod scripts and runbook
-- [ ] 08 Results, report, release (after real runs)
+- [x] 08 Results, report, release (public links still TBD)
 
 ## Run log
 | Tier | Arm | Seed | Date | GPU hours | Cost | BFCL overall | Notes |
@@ -287,3 +286,22 @@ Dropped: 345 at conversion (308 corrupt gold arguments, 11 gold tool name not in
 | grpo s0 | 76.6 | 58.3 | 76.5 |
 | sft s0 | 80.4 | 72.5 | 80.2 |
 | sft_grpo s0 | 79.9 | 67.5 | 80.8 |
+
+### Phase 08: results, report, release
+**Built:** `src/report/aggregate.py` (main table, seed gaps, ToolRL reference rows), `src/report/plots.py`, `src/report/diagnostics.py` (Ministral seed-0 diagnostics), `src/report/summary_metrics.py` (cross-seed error types, multi-call, efficiency), `src/report/qwen_diagnostics.py` (the same diagnostics on the Qwen runs), `src/report/data_stats.py` (training-data counts quoted in REPORT), README, REPORT, `docs/ANALYSIS.md`, a model card per adapter.
+
+**Outputs:** `results/summary/{table.md,table.json,seed_gaps.json}`, `results/analysis/{diagnostics.json,qwen_diagnostics.json,data_stats.json,summary_metrics.json}` and plots. Every number in README and REPORT traces to one of these files or to a run folder (checked by phase-reviewer).
+
+**Commands (CPU only):**
+- `uv run python -m src.report.aggregate`
+- `uv run python -m src.report.plots`
+- `uv run python -m src.report.diagnostics`
+- `uv run python -m src.report.qwen_diagnostics`
+- `uv run python -m src.report.summary_metrics`
+- `uv run python -m src.report.data_stats` (needs `data/processed`, which is gitignored; rebuild with the Phase 02 split)
+
+**Gotchas:**
+- Spreads are sample standard deviations (ddof=1) over 3 seeds.
+- `qwen_diagnostics.py` strips the `qwen_` prefix from arm names so the comparison pairs in `diagnostics.py` apply unchanged.
+- API-Bank `no_call` counts exclude parse errors (`diagnostics.apibank_error`: the first matching rule wins).
+- ToolRL's BFCL Overall Acc is not comparable (multi-turn, V3, different handler); compare Non-Live AST at most, and API-Bank for like-for-like.

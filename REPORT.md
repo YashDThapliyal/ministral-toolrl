@@ -16,7 +16,7 @@ The secondary question concerns ToolRL (Qian et al., 2025). It reported that GRP
 ## Setup
 
 - **Model:** `mistralai/Ministral-3-3B-Instruct-2512-BF16` (revision `ef287ce`). LoRA rank 32, alpha 64, on the attention and MLP projections, BF16.
-- **Data:** ToolRL's training mix (ToolACE, xLAM, Hammer): 3,276 training rows and 363 validation rows. 12.4% of training rows (407) have no gold call; the right answer there is plain text.
+- **Data:** ToolRL's training mix (ToolACE, xLAM, Hammer): 3,276 training rows and 363 validation rows. 12.4% of training rows (407) have no gold call; the right answer there is plain text (`results/analysis/data_stats.json`).
 - **Reward:** ToolRL's format reward (0 or 1) plus a correctness reward (-3 to 3) with partial credit for function names, parameter names and values. The model's native tool-call format replaces ToolRL's tags (`src/reward/reward.py`; deviations in `docs/DECISIONS.md`).
 - **Arms:**
   - `base`: no training.
@@ -84,24 +84,26 @@ Sources:
 
 No partial-credit gaming was found: correctness reward and exact match move together (r = 0.75), calls per completion stay flat, and completions get shorter. Details and plots: `docs/ANALYSIS.md`, `results/analysis/grpo_training_diagnostics.png`.
 
-Filtering the prompts by base-model pass rate halved the zero-variance share at the start of training (0.34), but it was back above 0.7 a third of the way through. Fixing the training signal for a whole epoch would need online resampling of uninformative groups, which TRL 1.18 does not provide.
+Filtering the prompts by base-model pass rate cut the zero-variance share in the first tenth of training from 0.59 (`grpo`) to 0.34, but it was back above 0.7 a third of the way through. Fixing the training signal for a whole epoch would need online resampling of uninformative groups, which TRL 1.18 does not provide.
 
 ## Qwen sanity check (single-seed)
 
-Qwen2.5-3B-Instruct, a model ToolRL reports, went through the same pipeline: same data, reward, LoRA, hyperparameters, steps and evals. Only the model changes (`docs/DECISIONS.md` [08]). Every Qwen number is single-seed.
+Qwen2.5-3B-Instruct, a model ToolRL reports, went through the same pipeline: same data, reward, LoRA, hyperparameters, one-epoch schedule and evals. Only the model changes (`docs/DECISIONS.md` [08]). Filtered GRPO keeps a different number of prompts per model, so it trains 195 steps on Qwen (780 prompts) against 369 on Ministral (1,478 prompts). Every Qwen number is single-seed.
 
-| Qwen2.5-3B | API-Bank (this pipeline) | API-Bank (ToolRL, published) | BFCL v4 pooled (this pipeline) | BFCL V3 overall (ToolRL, published) |
-|---|---|---|---|---|
-| Base / Raw | 61.47 | 51.59 | 72.86 | 33.04 |
-| SFT / SFT4k | **68.34** | 50.92 | 68.11 | 41.97 |
-| GRPO cold start | 53.43 | **67.00** | **78.93** | **52.98** |
-| GRPO cold start, filtered prompts | 64.66 | n/a | 77.84 | n/a |
+| Qwen2.5-3B | API-Bank (this pipeline) | API-Bank (ToolRL, published) | BFCL Non-Live AST (this pipeline, v4) | BFCL Non-Live AST (ToolRL, published, V3) | BFCL v4 pooled (this pipeline) |
+|---|---|---|---|---|---|
+| Base / Raw | 61.47 | 51.59 | 78.98 | 42.52 | 72.86 |
+| SFT / SFT4k | **68.34** | 50.92 | 66.12 | 62.85 | 68.11 |
+| GRPO cold start | 53.43 | **67.00** | **81.46** | **81.58** | **78.93** |
+| GRPO cold start, filtered prompts | 64.66 | n/a | 80.67 | n/a | 77.84 |
 
-- **On API-Bank, the pipeline does not reproduce ToolRL's result.** API-Bank uses the same data and scorer as ToolRL. Qwen shows the same ordering as Ministral: SFT above base above plain cold-start GRPO (SFT minus GRPO: +14.9 [11.4, 18.4]). ToolRL reports cold-start GRPO 16 points above SFT.
+Bold marks the best value in each column. ToolRL's BFCL Overall Acc is left out: it includes multi-turn and uses a different BFCL version and handler, so it is not comparable to anything here. Non-Live AST is the closest BFCL column, and it is still only loosely comparable (different BFCL version, handler and prompt format). Sources: `results/qwen_*_seed0/{apibank,bfcl}.json`, `results/reference/toolrl_published.json`.
+
+- **On API-Bank, the pipeline does not reproduce ToolRL's result.** API-Bank uses the same data and scorer as ToolRL. Qwen shows the same ordering as Ministral: SFT above base above plain cold-start GRPO (SFT minus GRPO: +14.9 [11.4, 18.4], paired bootstrap in `results/analysis/qwen_diagnostics.json`). ToolRL reports cold-start GRPO 16 points above SFT.
 - **On BFCL, cold-start GRPO beats SFT for Qwen, as in ToolRL**, but the mechanism differs:
-  - The gain is abstention. Irrelevance accuracy rises 19.9 points, every other category is flat (-0.1), and the 16 live_relevance items fall from 87.50 to 68.75.
-  - That same abstention costs GRPO 8.0 points on API-Bank, where it answers "I need more information" on 65 items.
-  - Qwen SFT loses 9.9 points outside the irrelevance categories, because it learned to write numbers and arrays as strings: 16% of the SFT targets' argument values are numeric strings.
+  - The gain is abstention. Irrelevance accuracy rises 19.9 points, every other category together is flat (-0.1), and the 16 live_relevance items fall from 87.50 to 68.75.
+  - That same abstention costs GRPO 8.0 points on API-Bank, where every item needs a call: it answers in plain text with no call attempt on 65 items (base: 0, though base has 43 outputs that fail to parse), and its most common reply begins "I need more information to proceed".
+  - Qwen SFT loses 9.9 points outside the irrelevance categories, because it learned to write numbers and arrays as strings: 16% of the top-level argument values in the SFT targets (1,361 of 8,460) are numeric strings (`results/analysis/data_stats.json`).
 - **Filtering by base-model pass rate helps Qwen as it helped Ministral.** It gains +11.2 on API-Bank over plain GRPO and +3.2 over base, keeps +5.0 on BFCL, and abstains less.
 - **Base Qwen is much stronger here than ToolRL's raw model** (API-Bank 61.47 vs 51.59; BFCL Non-Live AST 78.98 vs 42.52). This pipeline uses the model's native tool-call template; ToolRL uses its own tag format.
 

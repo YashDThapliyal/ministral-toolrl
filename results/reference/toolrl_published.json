@@ -1,5 +1,5 @@
 {
-  "source": "Qian et al., 2025. ToolRL: Reward is All Tool Learning Needs. arXiv:2504.13958v1, Table 1 (BFCL V3 Benchmark Results) and Table 2 (API-Bank Test Results). Transcribed from the arXiv HTML rendering of v1; 3B-scale rows only.",
+  "source": "Qian et al., 2025. ToolRL: Reward is All Tool Learning Needs. arXiv:2504.13958v1, Table 1 (BFCL V3 Benchmark Results) and Table 2 (API-Bank Test Results). Transcribed from the arXiv HTML rendering of v1 and checked number by number against the v1 PDF (page 9); 3B-scale rows only.",
   "notes": [
     "ToolRL's BFCL numbers are BFCL V3 with a prompt-based handler and include multi-turn in Overall Acc; this project runs BFCL v4 single-turn data in function-calling mode, so only the category columns are loosely comparable and Overall Acc is not comparable at all.",
     "ToolRL's API-Bank data and scoring rule are the ones this project uses (src/eval/apibank.py), so API-Bank is the closest like-for-like comparison, but the models differ.",
