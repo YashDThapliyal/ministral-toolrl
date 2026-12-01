@@ -11,7 +11,11 @@ tags: [lora, tool-calling, function-calling, grpo, trl]
 
 LoRA adapter for `Qwen/Qwen2.5-3B-Instruct` (revision `aa8e725`) trained for tool calling on
 ToolRL's training mix (ToolACE, xLAM, Hammer; 3,276 rows). Part of a comparison of SFT
-and GRPO; see the project README and REPORT for all arms.
+and GRPO.
+
+- Code, results and report: [github.com/YashDThapliyal/ministral-toolrl](https://github.com/YashDThapliyal/ministral-toolrl)
+- Write-up: [blog post](https://yashdthapliyal.com/blog/ministral-toolrl.html)
+- Training curves for every arm: [W&B report](https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me)
 
 ## Training
 

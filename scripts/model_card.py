@@ -21,6 +21,7 @@ from src.report.aggregate import ARM_LABELS, RUN_RE, run_metrics  # noqa: E402
 CARD = "MODEL_CARD.md"
 BASE_MODEL = "mistralai/Ministral-3-3B-Instruct-2512-BF16"
 BASE_REVISION = "ef287ce"
+DISPLAY_NAMES = {BASE_MODEL: "Ministral 3 3B"}
 
 
 def base_model(run_dir: Path) -> tuple[str, str, str, str]:
@@ -60,6 +61,12 @@ def license_lines(license_: str, model: str) -> list[str]:
 
 
 LICENSES_DIR = ROOT / "licenses"
+REPO_URL = "https://github.com/YashDThapliyal/ministral-toolrl"
+POST_URL = "https://yashdthapliyal.com/blog/ministral-toolrl.html"
+CURVES_URL = (
+    "https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw"
+    "?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me"
+)
 
 
 def license_section(license_: str) -> list[str]:
@@ -101,6 +108,7 @@ def card(run_dir: Path) -> str:
     ]
     table = "\n".join(f"| {name} | {fmt(metrics, key)} |" for name, key in rows)
     init = summary.get("init_adapter")
+    name = DISPLAY_NAMES.get(model, model.split("/")[-1])
     lines = [
         "---",
         f"base_model: {model}",
@@ -109,11 +117,15 @@ def card(run_dir: Path) -> str:
         "tags: [lora, tool-calling, function-calling, grpo, trl]",
         "---",
         "",
-        f"# {model.split('/')[-1]} tool calling: {ARM_LABELS.get(arm, arm)}, seed {seed}",
+        f"# {name} tool calling: {ARM_LABELS.get(arm, arm)}, seed {seed}",
         "",
         f"LoRA adapter for `{model}` (revision `{rev}`) trained for tool calling on",
         "ToolRL's training mix (ToolACE, xLAM, Hammer; 3,276 rows). Part of a comparison of SFT",
-        "and GRPO; see the project README and REPORT for all arms.",
+        "and GRPO.",
+        "",
+        f"- Code, results and report: [{REPO_URL.removeprefix('https://')}]({REPO_URL})",
+        f"- Write-up: [blog post]({POST_URL})",
+        f"- Training curves for every arm: [W&B report]({CURVES_URL})",
         "",
         "## Training",
         "",

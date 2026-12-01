@@ -333,3 +333,15 @@ def test_upload_plan_uses_model_card_not_peft_readme(tmp_path: Path) -> None:
     (run / "MODEL_CARD.md").write_text("card")
     readmes = [src for src, dest in upload_hf.upload_plan(run) if dest == "README.md"]
     assert readmes == [run / "MODEL_CARD.md"]
+
+
+def test_model_card_links_repo_post_and_curves(tmp_path: Path) -> None:
+    import model_card
+
+    run = tmp_path / "sft_seed1"
+    (run / "adapter").mkdir(parents=True)
+    (run / "adapter" / "adapter_config.json").write_text("{}")
+    text = model_card.card(run)
+    assert "https://github.com/YashDThapliyal/ministral-toolrl" in text
+    assert "https://yashdthapliyal.com/blog/ministral-toolrl.html" in text
+    assert "accessToken=" in text
