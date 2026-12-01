@@ -1,6 +1,6 @@
 ---
 name: finish-phase
-description: Close out the current phase of ministral-toolrl: verify, review, record handoff notes, mark, commit.
+description: "Close out the current phase of ministral-toolrl: verify, review, record handoff notes, mark, commit."
 ---
 1. Run `make test` and `make lint`, then every acceptance check in the current phase file.
 2. Ask the `phase-reviewer` subagent to review the phase. Fix everything it reports, then ask again until it says PASS.

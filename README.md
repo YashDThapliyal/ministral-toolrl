@@ -93,3 +93,7 @@ configs/      one YAML per arm
 scripts/      run_arm.sh, cost_log.py, upload_hf.py, RunPod setup and queue scripts
 results/      eval outputs, cost log, summary tables and plots (adapters are not committed)
 ```
+
+## License
+
+Code: MIT (`LICENSE`). Model adapters follow their base models: Ministral adapters are Apache-2.0; Qwen adapters are under the Qwen RESEARCH LICENSE AGREEMENT (`licenses/qwen-research/`, non-commercial). Datasets and benchmarks keep their own licenses.
