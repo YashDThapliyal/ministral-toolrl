@@ -8,7 +8,7 @@ This project trains Mistral's smallest open model, **Ministral 3 3B Instruct**, 
 
 **In short:** fine-tuning raised Ministral 3 3B's API-Bank accuracy from 62.0% to 72.4%, while GRPO lowered it to 58.3%. In 78% of GRPO's practice groups all eight attempts scored the same, leaving nothing to learn from. Training GRPO only on prompts the model sometimes solved matched fine-tuning on BFCL but not on API-Bank, and Qwen2.5-3B ranked the methods the same way in this pipeline.
 
-Blog post: [Why Fine-Tuning Beat RL at Teaching Ministral 3B to Call Tools](https://yashdthapliyal.com/blog/ministral-toolrl.html). Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
+Blog post: [Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning?](https://yashdthapliyal.com/blog/ministral-toolrl.html) Write-up: [`REPORT.md`](REPORT.md). Diagnostics: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
 ## Results (accuracy in %; mean ± sample std over seeds where there are 3)
 
